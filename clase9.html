@@ -1,0 +1,2468 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aprendiendo Variables en C++ | Santa Bárbara</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Outfit:wght@300;400;600;700;900&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --bg:      #0d1117;
+    --bg2:     #161b22;
+    --bg3:     #21262d;
+    --card:    #1c2128;
+    --border:  #30363d;
+    --text:    #e6edf3;
+    --text2:   #8b949e;
+
+    /* ── Rojo (antes naranja) ── */
+    --red:     #e53e3e;
+    --red-lt:  #fc5c5c;
+    --red-dim: rgba(229,62,62,0.14);
+
+    /* ── Azul pastel ── */
+    --blue:    #a8c8f8;   /* azul pastel principal */
+    --blue2:   #c3deff;   /* azul pastel claro */
+    --blue-dim:rgba(168,200,248,0.12);
+    --blue-br: #6aadff;   /* azul más brillante para acentos */
+
+    /* ── Verdes / amarillos de soporte ── */
+    --green:   #6ee7a0;
+    --yellow:  #ffd97d;
+    --purple:  #c678dd;
+
+    /* ── Syntax colors ── */
+    --c-keyword: #c678dd;
+    --c-type:    #fc5c5c;
+    --c-number:  #ffd97d;
+    --c-string:  #6ee7a0;
+    --c-comment: #5c6370;
+    --c-var:     #a8c8f8;
+    --c-func:    #6aadff;
+    --c-op:      #7ddff5;
+    --c-punct:   #abb2bf;
+    --c-include: #fc5c5c;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+    font-size: 16px;
+  }
+
+  /* noise */
+  body::before {
+    content:'';
+    position:fixed; inset:0;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events:none; z-index:9999; opacity:.35;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display:none; min-height:100vh; }
+  .screen.active { display:block; }
+
+  /* ══════════════════════════════
+     WELCOME
+  ══════════════════════════════ */
+  #welcome {
+    display:none;
+    align-items:center;
+    justify-content:center;
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(229,62,62,.07) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(168,200,248,.07) 0%, transparent 60%),
+      var(--bg);
+    flex-direction:column;
+    text-align:center;
+    padding:2rem;
+  }
+  #welcome.active { display:flex; }
+
+  .logo-badge {
+    display:inline-flex; align-items:center; gap:.5rem;
+    background:var(--bg2); border:1px solid var(--border);
+    border-radius:50px; padding:.4rem 1rem;
+    font-size:.8rem; color:var(--text2);
+    letter-spacing:.1em; text-transform:uppercase;
+    margin-bottom:2rem;
+  }
+  .logo-badge span { color:var(--red); font-weight:700; }
+
+  .welcome-title {
+    font-family:'Playfair Display',serif;
+    font-size:clamp(2rem,6vw,3.8rem);
+    line-height:1.15; margin-bottom:1rem;
+    background:linear-gradient(135deg, var(--text) 0%, var(--red-lt) 45%, var(--blue) 100%);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    background-clip:text;
+  }
+
+  .welcome-subtitle {
+    font-size:1.05rem; color:var(--text2);
+    max-width:520px; margin:0 auto 2.5rem;
+    line-height:1.75;
+  }
+
+  .input-group {
+    display:flex; flex-direction:column; gap:.5rem;
+    width:100%; max-width:420px; margin:0 auto 1.5rem;
+  }
+  .input-group label {
+    font-size:.85rem; color:var(--blue);
+    text-align:left; letter-spacing:.05em; text-transform:uppercase;
+  }
+  .input-group input {
+    background:var(--bg2); border:1px solid var(--border);
+    border-radius:12px; padding:.9rem 1.2rem;
+    color:var(--text); font-family:'Outfit',sans-serif;
+    font-size:1rem; transition:border-color .3s,box-shadow .3s; width:100%;
+  }
+  .input-group input:focus {
+    outline:none; border-color:var(--red);
+    box-shadow:0 0 0 3px rgba(229,62,62,.15);
+  }
+
+  .btn-primary {
+    background:linear-gradient(135deg,var(--red),#c0392b);
+    border:none; border-radius:12px;
+    padding:1rem 2.5rem; color:#fff;
+    font-family:'Outfit',sans-serif; font-size:1rem; font-weight:700;
+    cursor:pointer; transition:transform .2s,box-shadow .2s;
+    letter-spacing:.05em; display:inline-flex; align-items:center; gap:.5rem;
+  }
+  .btn-primary:hover { transform:translateY(-2px); box-shadow:0 8px 30px rgba(229,62,62,.35); }
+
+  /* floating code decoration */
+  .floating-code {
+    position:absolute; font-family:'JetBrains Mono',monospace;
+    font-size:.75rem; color:rgba(168,200,248,.13);
+    pointer-events:none; animation:floatCode 8s infinite ease-in-out; white-space:nowrap;
+  }
+  @keyframes floatCode {
+    0%,100%{transform:translateY(0) rotate(-2deg);opacity:.25}
+    50%{transform:translateY(-20px) rotate(2deg);opacity:.5}
+  }
+
+  /* ══════════════════════════════
+     NAVBAR
+  ══════════════════════════════ */
+  nav {
+    position:sticky; top:0; z-index:100;
+    background:rgba(13,17,23,.92); backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--border);
+    padding:.8rem 2rem;
+    display:flex; align-items:center; justify-content:space-between; gap:1rem;
+  }
+  .nav-brand {
+    font-family:'JetBrains Mono',monospace; font-size:.9rem;
+    color:var(--red); font-weight:700;
+    display:flex; align-items:center; gap:.5rem;
+  }
+  .progress-bar-wrap {
+    flex:1; max-width:300px;
+    background:var(--bg3); border-radius:50px; height:6px; overflow:hidden;
+  }
+  .progress-bar-fill {
+    height:100%;
+    background:linear-gradient(90deg,var(--red),var(--blue));
+    border-radius:50px; transition:width .5s ease; width:0%;
+  }
+  .nav-student { font-size:.8rem; color:var(--text2); display:flex; align-items:center; gap:.4rem; }
+  .nav-student strong { color:var(--blue2); }
+
+  /* ══════════════════════════════
+     LAYOUT
+  ══════════════════════════════ */
+  #main-content { display:none; }
+  #main-content.active { display:block; }
+
+  .modules-grid {
+    display:grid; grid-template-columns:260px 1fr; min-height:calc(100vh - 57px);
+  }
+
+  /* Sidebar */
+  .sidebar {
+    background:var(--bg2); border-right:1px solid var(--border);
+    padding:1.5rem 0; position:sticky; top:57px;
+    height:calc(100vh - 57px); overflow-y:auto;
+  }
+  .sidebar-title {
+    font-size:.7rem; text-transform:uppercase; letter-spacing:.15em;
+    color:var(--text2); padding:0 1.5rem 1rem;
+  }
+  .sidebar-item {
+    display:flex; align-items:center; gap:.75rem;
+    padding:.7rem 1.5rem; cursor:pointer;
+    transition:background .2s,color .2s;
+    border-left:3px solid transparent;
+    font-size:.85rem; color:var(--text2); position:relative;
+  }
+  .sidebar-item:hover { background:var(--bg3); color:var(--text); }
+  .sidebar-item.active {
+    background:var(--red-dim);
+    border-left-color:var(--red); color:var(--red);
+  }
+  .sidebar-item.completed { color:var(--green); }
+  .sidebar-item.completed::after {
+    content:'✓'; position:absolute; right:1rem;
+    font-size:.8rem; color:var(--green);
+  }
+  .module-num {
+    width:26px; height:26px; border-radius:8px;
+    background:var(--bg3); display:flex; align-items:center; justify-content:center;
+    font-family:'JetBrains Mono',monospace; font-size:.75rem; font-weight:700;
+    flex-shrink:0; transition:background .2s;
+  }
+  .sidebar-item.active   .module-num { background:var(--red); color:#fff; }
+  .sidebar-item.completed .module-num { background:rgba(110,231,160,.18); color:var(--green); }
+
+  .sidebar-quiz { margin-top:1rem; border-top:1px solid var(--border); padding-top:1rem; }
+
+  /* ══ PASSWORD MODAL ══ */
+  .modal-overlay {
+    display:none; position:fixed; inset:0; z-index:500;
+    background:rgba(0,0,0,.72); backdrop-filter:blur(6px);
+    align-items:center; justify-content:center;
+  }
+  .modal-overlay.open { display:flex; animation:fadeIn .25s ease; }
+  .modal-box {
+    background:var(--bg2); border:1px solid var(--border);
+    border-radius:20px; padding:2.5rem 2rem; max-width:380px; width:90%;
+    box-shadow:0 20px 60px rgba(0,0,0,.6);
+    text-align:center; position:relative;
+  }
+  .modal-box .lock-icon { font-size:3rem; margin-bottom:1rem; display:block; }
+  .modal-box h3 {
+    font-size:1.3rem; font-weight:700; margin-bottom:.4rem;
+    background:linear-gradient(135deg,var(--red-lt),var(--blue));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  }
+  .modal-box p { font-size:.88rem; color:var(--text2); margin-bottom:1.5rem; line-height:1.6; }
+  .modal-input-wrap { position:relative; margin-bottom:1rem; }
+  .modal-input-wrap input {
+    width:100%; background:var(--bg3); border:1px solid var(--border);
+    border-radius:12px; padding:.85rem 1rem .85rem 3rem;
+    color:var(--text); font-family:'JetBrains Mono',monospace;
+    font-size:1.2rem; letter-spacing:.4em; text-align:center;
+    transition:border-color .3s, box-shadow .3s;
+  }
+  .modal-input-wrap input:focus {
+    outline:none; border-color:var(--red);
+    box-shadow:0 0 0 3px rgba(229,62,62,.18);
+  }
+  .modal-input-wrap input.shake {
+    animation:shake .4s ease;
+    border-color:var(--red) !important;
+  }
+  .modal-input-wrap .lock-prefix {
+    position:absolute; left:.9rem; top:50%; transform:translateY(-50%);
+    font-size:1.1rem; pointer-events:none;
+  }
+  .modal-error {
+    font-size:.82rem; color:var(--red-lt); margin-bottom:1rem;
+    min-height:1.2em; transition:opacity .2s;
+  }
+  .modal-btn {
+    width:100%; background:linear-gradient(135deg,var(--red),#c0392b);
+    border:none; border-radius:12px; padding:.9rem;
+    color:#fff; font-family:'Outfit',sans-serif; font-size:1rem; font-weight:700;
+    cursor:pointer; transition:transform .2s,box-shadow .2s;
+  }
+  .modal-btn:hover { transform:translateY(-2px); box-shadow:0 6px 24px rgba(229,62,62,.35); }
+  .modal-close {
+    position:absolute; top:.8rem; right:.9rem; background:none; border:none;
+    color:var(--text2); font-size:1.2rem; cursor:pointer; line-height:1;
+  }
+  .modal-close:hover { color:var(--text); }
+  @keyframes shake {
+    0%,100%{transform:translateX(0)}
+    20%{transform:translateX(-7px)}
+    40%{transform:translateX(7px)}
+    60%{transform:translateX(-5px)}
+    80%{transform:translateX(5px)}
+  }
+
+  /* ══ LIMITS TABLE (coloured badge cells) ══ */
+  .limit-badge {
+    display:inline-block; font-family:'JetBrains Mono',monospace;
+    font-size:.72rem; padding:.18rem .55rem; border-radius:6px;
+    white-space:nowrap;
+  }
+  .lb-red  { background:rgba(229,62,62,.18);   color:var(--red-lt); }
+  .lb-blue { background:var(--blue-dim);        color:var(--blue2); }
+  .lb-grn  { background:rgba(110,231,160,.15);  color:var(--green); }
+  .lb-ylw  { background:rgba(255,217,125,.15);  color:var(--yellow); }
+
+  /* ══ ASCII TABLE ══ */
+  .ascii-grid {
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(80px,1fr));
+    gap:.4rem; margin:1rem 0;
+  }
+  .ascii-cell {
+    background:var(--bg3); border:1px solid var(--border); border-radius:8px;
+    padding:.5rem .4rem; text-align:center; cursor:pointer;
+    transition:background .18s, border-color .18s;
+  }
+  .ascii-cell:hover { background:var(--blue-dim); border-color:var(--blue); }
+  .ascii-char { font-size:1.3rem; line-height:1.2; }
+  .ascii-code { font-family:'JetBrains Mono',monospace; font-size:.65rem; color:var(--text2); }
+  .ascii-copy-hint {
+    font-size:.75rem; color:var(--blue); text-align:center;
+    margin-bottom:.5rem; display:flex; align-items:center; gap:.4rem; justify-content:center;
+  }
+
+  /* Content */
+  .content-area { padding:2.5rem; max-width:920px; }
+
+  /* ══════════════════════════════
+     MODULE PANELS
+  ══════════════════════════════ */
+  .module-panel { display:none; }
+  .module-panel.active { display:block; animation:fadeIn .4s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+  .module-header {
+    display:flex; align-items:flex-start; gap:1rem;
+    margin-bottom:2rem; padding-bottom:1.5rem;
+    border-bottom:1px solid var(--border);
+  }
+  .module-icon {
+    width:56px; height:56px; border-radius:16px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.8rem; flex-shrink:0;
+  }
+  .module-meta { flex:1; }
+  .module-tag {
+    font-size:.7rem; text-transform:uppercase; letter-spacing:.12em;
+    color:var(--red); font-family:'JetBrains Mono',monospace; margin-bottom:.3rem;
+  }
+  .module-title { font-size:1.6rem; font-weight:700; line-height:1.2; }
+
+  /* Prose */
+  .prose { line-height:1.85; color:#cdd9e5; font-size:1rem; }
+  .prose + .prose { margin-top:1rem; }
+
+  /* ── Callouts ── */
+  .callout {
+    border-radius:12px; padding:1rem 1.2rem;
+    margin:1.5rem 0; display:flex; gap:.75rem;
+    font-size:.95rem; line-height:1.75;
+  }
+  .callout-icon { font-size:1.2rem; flex-shrink:0; margin-top:.1rem; }
+  .callout.info    { background:var(--blue-dim);            border:1px solid rgba(168,200,248,.25); }
+  .callout.warning { background:rgba(255,217,125,.08);      border:1px solid rgba(255,217,125,.25); }
+  .callout.danger  { background:rgba(229,62,62,.09);        border:1px solid rgba(229,62,62,.28); }
+  .callout.success { background:rgba(110,231,160,.08);      border:1px solid rgba(110,231,160,.22); }
+  .callout.magic   { background:rgba(198,120,221,.08);      border:1px solid rgba(198,120,221,.25); }
+
+  /* ── Code blocks ── */
+  .code-block {
+    background:#0d1117; border:1px solid var(--border);
+    border-radius:12px; overflow:hidden; margin:1.5rem 0;
+    box-shadow:0 4px 22px rgba(0,0,0,.35);
+  }
+  .code-header {
+    background:var(--bg2); border-bottom:1px solid var(--border);
+    padding:.6rem 1rem; display:flex; align-items:center;
+    justify-content:space-between; gap:1rem;
+  }
+  .code-dots { display:flex; gap:6px; }
+  .code-dot  { width:12px; height:12px; border-radius:50%; }
+  .code-dot:nth-child(1){ background:#ff5f57; }
+  .code-dot:nth-child(2){ background:#febc2e; }
+  .code-dot:nth-child(3){ background:#28c840; }
+  .code-filename { font-family:'JetBrains Mono',monospace; font-size:.75rem; color:var(--text2); flex:1; text-align:center; }
+  .code-lang     { font-family:'JetBrains Mono',monospace; font-size:.65rem; color:var(--blue); text-transform:uppercase; letter-spacing:.1em; }
+
+  pre {
+    padding:1.2rem 1.5rem; overflow-x:auto;
+    font-family:'JetBrains Mono',monospace; font-size:.85rem;
+    line-height:1.9; counter-reset:line;
+  }
+  pre .line { display:block; position:relative; padding-left:2.5em; }
+  pre .line::before {
+    counter-increment:line; content:counter(line);
+    position:absolute; left:0; width:2em; text-align:right;
+    color:#3d444d; user-select:none; font-size:.85em;
+  }
+
+  /* Syntax */
+  .kw { color:var(--c-keyword); font-weight:600; }
+  .ty { color:var(--c-type); }
+  .nm { color:var(--c-number); }
+  .st { color:var(--c-string); }
+  .cm { color:var(--c-comment); font-style:italic; }
+  .va { color:var(--c-var); }
+  .fn { color:var(--c-func); }
+  .op { color:var(--c-op); }
+  .pu { color:var(--c-punct); }
+  .pp { color:var(--c-include); }
+
+  /* Terminal */
+  .terminal {
+    background:#0a0c0f; border:1px solid #1e2530;
+    border-radius:10px; padding:1rem 1.2rem; margin:1rem 0;
+    font-family:'JetBrains Mono',monospace; font-size:.82rem;
+    line-height:1.8; color:var(--green);
+  }
+  .terminal-header {
+    color:var(--text2); font-size:.7rem; margin-bottom:.5rem;
+    display:flex; align-items:center; gap:.5rem;
+  }
+  .terminal-header::before { content:'▶'; color:var(--green); }
+
+  /* Section title */
+  .section-title {
+    font-size:1.05rem; font-weight:700;
+    color:var(--blue); margin:2rem 0 .75rem;
+    display:flex; align-items:center; gap:.6rem;
+  }
+  .section-title::after { content:''; flex:1; height:1px; background:var(--border); }
+
+  /* Info table */
+  .info-table { width:100%; border-collapse:collapse; margin:1rem 0; font-size:.87rem; }
+  .info-table th {
+    background:var(--bg3); padding:.6rem 1rem; text-align:left;
+    color:var(--blue); font-weight:600; text-transform:uppercase;
+    font-size:.72rem; letter-spacing:.1em;
+  }
+  .info-table td { padding:.6rem 1rem; border-bottom:1px solid var(--border); font-family:'JetBrains Mono',monospace; font-size:.8rem; }
+  .info-table tr:hover td { background:rgba(255,255,255,.02); }
+
+  /* Trick cards */
+  .trick-card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:14px; padding:1.5rem; margin:1rem 0;
+    transition:transform .2s,box-shadow .2s;
+  }
+  .trick-card:hover { transform:translateY(-2px); box-shadow:0 8px 28px rgba(0,0,0,.3); }
+  .trick-card-header { display:flex; align-items:center; gap:.75rem; margin-bottom:.75rem; }
+  .trick-card-title  { font-weight:700; color:var(--blue2); }
+  .trick-card-badge  {
+    font-size:.7rem; background:var(--red-dim);
+    color:var(--red-lt); padding:.2rem .6rem;
+    border-radius:50px; font-family:'JetBrains Mono',monospace;
+  }
+
+  /* Blue pill badge */
+  .blue-pill {
+    display:inline-block; font-size:.72rem;
+    background:var(--blue-dim); color:var(--blue);
+    border:1px solid rgba(168,200,248,.25);
+    padding:.2rem .7rem; border-radius:50px;
+    font-family:'JetBrains Mono',monospace; margin-bottom:.4rem;
+  }
+
+  /* Nav buttons */
+  .nav-btns { display:flex; gap:1rem; margin-top:3rem; padding-top:1.5rem; border-top:1px solid var(--border); }
+  .btn-nav {
+    padding:.7rem 1.5rem; border-radius:10px;
+    font-family:'Outfit',sans-serif; font-size:.9rem; font-weight:600;
+    cursor:pointer; transition:all .2s; border:1px solid var(--border);
+    background:var(--bg2); color:var(--text);
+    display:flex; align-items:center; gap:.4rem;
+  }
+  .btn-nav:hover { border-color:var(--red); color:var(--red); }
+  .btn-nav.next {
+    background:linear-gradient(135deg,var(--red),#c0392b);
+    border-color:transparent; color:#fff;
+  }
+  .btn-nav.next:hover { transform:translateX(3px); box-shadow:0 4px 20px rgba(229,62,62,.3); }
+
+  /* ══════════════════════════════
+     QUIZ
+  ══════════════════════════════ */
+  #quiz-panel { display:none; }
+  #quiz-panel.active { display:block; animation:fadeIn .4s ease; }
+
+  .quiz-header { text-align:center; padding:2rem 0; margin-bottom:1.5rem; }
+  .quiz-header h2 {
+    font-family:'Playfair Display',serif; font-size:2rem;
+    background:linear-gradient(135deg,var(--red-lt),var(--blue));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  }
+
+  .quiz-progress { display:flex; align-items:center; gap:1rem; margin:1.5rem 0; font-size:.85rem; color:var(--text2); }
+  .quiz-dots     { display:flex; gap:4px; flex-wrap:wrap; }
+  .quiz-dot { width:9px; height:9px; border-radius:50%; background:var(--bg3); transition:background .3s; }
+  .quiz-dot.answered { background:var(--green); }
+  .quiz-dot.current  { background:var(--red); }
+
+  .question-card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:16px; padding:2rem; margin-bottom:1.5rem; transition:border-color .3s;
+  }
+  .question-card.correct { border-color:var(--green); }
+  .question-card.wrong   { border-color:var(--red); }
+
+  .question-num  { font-family:'JetBrains Mono',monospace; font-size:.7rem; color:var(--red); text-transform:uppercase; letter-spacing:.12em; margin-bottom:.5rem; }
+  .question-text { font-size:1.05rem; font-weight:600; margin-bottom:1.5rem; line-height:1.65; }
+  .question-code {
+    background:#0d1117; border:1px solid var(--border);
+    border-radius:8px; padding:.8rem 1rem;
+    font-family:'JetBrains Mono',monospace; font-size:.82rem;
+    margin:.75rem 0 1.25rem; line-height:1.7;
+    color:var(--blue2);
+  }
+
+  .options { display:grid; gap:.6rem; }
+  .option {
+    padding:.85rem 1.2rem; border-radius:10px;
+    border:1px solid var(--border); cursor:pointer;
+    transition:all .2s; font-size:.93rem; background:var(--bg2);
+    display:flex; align-items:center; gap:.75rem;
+  }
+  .option:hover:not(.disabled) { border-color:var(--blue); background:var(--blue-dim); }
+  .option.selected-correct { border-color:var(--green);  background:rgba(110,231,160,.1);  color:var(--green); }
+  .option.selected-wrong   { border-color:var(--red);    background:rgba(229,62,62,.1);    color:var(--red-lt); }
+  .option.show-correct     { border-color:var(--green);  background:rgba(110,231,160,.05); }
+  .option.disabled         { cursor:default; }
+
+  .option-letter {
+    width:26px; height:26px; border-radius:6px; background:var(--bg3);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'JetBrains Mono',monospace; font-size:.75rem; font-weight:700; flex-shrink:0;
+  }
+
+  .feedback-text {
+    margin-top:1rem; padding:.75rem 1rem; border-radius:8px;
+    font-size:.9rem; display:none; line-height:1.65;
+  }
+  .feedback-text.correct { display:block; background:rgba(110,231,160,.1);   color:var(--green); }
+  .feedback-text.wrong   { display:block; background:rgba(229,62,62,.1);     color:var(--red-lt); }
+
+  /* Results */
+  #quiz-results { display:none; text-align:center; padding:3rem 1rem; animation:fadeIn .5s ease; }
+  .score-circle {
+    width:160px; height:160px; border-radius:50%;
+    background:conic-gradient(var(--red) 0%, var(--blue) var(--pct), var(--bg3) var(--pct));
+    margin:0 auto 1.5rem; display:flex; align-items:center; justify-content:center; position:relative;
+  }
+  .score-circle::before {
+    content:''; width:120px; height:120px; border-radius:50%;
+    background:var(--bg); position:absolute;
+  }
+  .score-inner { position:relative; z-index:1; font-family:'JetBrains Mono',monospace; }
+  .score-num   { font-size:2rem; font-weight:700; color:var(--blue2); }
+  .score-denom { font-size:.8rem; color:var(--text2); }
+  .score-msg   { font-size:1.5rem; font-weight:700; margin-bottom:.5rem; }
+  .score-sub   { color:var(--text2); font-size:.95rem; margin-bottom:2rem; }
+
+  /* Diploma */
+  #diploma-section { display:none; animation:fadeIn .5s ease; padding:2rem; text-align:center; }
+  .diploma-cta {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:20px; padding:3rem; max-width:480px; margin:0 auto;
+  }
+  .diploma-icon { font-size:4rem; margin-bottom:1rem; }
+  .diploma-cta h3 { font-family:'Playfair Display',serif; font-size:1.6rem; margin-bottom:.5rem; color:var(--blue2); }
+  .diploma-cta p  { color:var(--text2); font-size:.9rem; margin-bottom:1.5rem; }
+
+  .btn-diploma {
+    background:linear-gradient(135deg,var(--red),#c0392b);
+    border:none; border-radius:12px; padding:1rem 2rem;
+    color:#fff; font-family:'Outfit',sans-serif;
+    font-size:1rem; font-weight:800; cursor:pointer;
+    transition:transform .2s,box-shadow .2s;
+    display:inline-flex; align-items:center; gap:.5rem; letter-spacing:.03em;
+  }
+  .btn-diploma:hover { transform:scale(1.04); box-shadow:0 8px 28px rgba(229,62,62,.35); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width:6px; height:6px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+  ::-webkit-scrollbar-thumb:hover { background:var(--text2); }
+
+  @media(max-width:768px){
+    .modules-grid{ grid-template-columns:1fr; }
+    .sidebar{ display:none; }
+    .content-area{ padding:1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- decoración flotante -->
+<div class="floating-code" style="top:15%;left:3%;animation-delay:0s">int precio = 150;</div>
+<div class="floating-code" style="top:35%;right:4%;animation-delay:2s">float area = base * altura;</div>
+<div class="floating-code" style="top:60%;left:5%;animation-delay:4s">cout &lt;&lt; resultado;</div>
+<div class="floating-code" style="top:80%;right:6%;animation-delay:1s">int suma = a + b;</div>
+
+<!-- ══════════ PANTALLA DE BIENVENIDA ══════════ -->
+<div id="welcome" class="screen active">
+  <div class="logo-badge">
+    <span>🏫</span>
+    <span>U.E.P. Santa Bárbara</span>
+    <span style="color:var(--text2)">· Superación y Estudio</span>
+  </div>
+
+  <h1 class="welcome-title">¡Aprende Variables<br>en C++! 🚀</h1>
+
+  <p class="welcome-subtitle">
+    Hola, ¡bienvenido! Vas a recorrer <strong>8 lecciones</strong> donde aprenderás a usar variables numéricas
+    con ejemplos divertidos: trucos de magia, caramelos, temperaturas y mucho más. 🎉
+  </p>
+
+  <div class="input-group">
+    <label>Escribe tu nombre completo</label>
+    <input type="text" id="student-name" placeholder="Ej: Valentina Mamani" maxlength="60">
+  </div>
+
+  <button class="btn-primary" onclick="startCourse()">✦ ¡Empezar el Curso!</button>
+  <p style="margin-top:1rem;font-size:.8rem;color:var(--text2)">Prof. Almir Sosa · Informática</p>
+</div>
+
+<!-- ══════════ MODAL CONTRASEÑA CUESTIONARIO ══════════ -->
+<div class="modal-overlay" id="pwd-modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()" title="Cerrar">✕</button>
+    <span class="lock-icon">🔐</span>
+    <h3>Acceso al Cuestionario</h3>
+    <p>El cuestionario está protegido por tu profesor.<br>Ingresa la contraseña para continuar.</p>
+    <div class="modal-input-wrap">
+      <span class="lock-prefix">🔑</span>
+      <input type="password" id="pwd-input" maxlength="10" placeholder="·····"
+             onkeydown="if(event.key==='Enter')checkPassword()">
+    </div>
+    <div class="modal-error" id="pwd-error"></div>
+    <button class="modal-btn" onclick="checkPassword()">Entrar al Cuestionario →</button>
+  </div>
+</div>
+
+<!-- ══════════ BARRA DE NAVEGACIÓN ══════════ -->
+<nav id="navbar" style="display:none">
+  <div class="nav-brand">⟨/⟩ C++ Variables</div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="global-progress"></div>
+  </div>
+  <div class="nav-student">👤 <strong id="nav-name"></strong></div>
+</nav>
+
+<!-- ══════════ CONTENIDO PRINCIPAL ══════════ -->
+<div id="main-content">
+<div class="modules-grid">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-title">Lecciones del Curso</div>
+    <div class="sidebar-item active" onclick="goTo(0)" id="sb-0"><div class="module-num">1</div> ¿Qué es una Variable?</div>
+    <div class="sidebar-item" onclick="goTo(1)" id="sb-1"><div class="module-num">2</div> Tipos Numéricos</div>
+    <div class="sidebar-item" onclick="goTo(2)" id="sb-2"><div class="module-num">3</div> Operaciones Básicas</div>
+    <div class="sidebar-item" onclick="goTo(3)" id="sb-3"><div class="module-num">4</div> Trucos con Suma y Resta</div>
+    <div class="sidebar-item" onclick="goTo(4)" id="sb-4"><div class="module-num">5</div> Magia con Multiplicación</div>
+    <div class="sidebar-item" onclick="goTo(5)" id="sb-5"><div class="module-num">6</div> División y Módulo</div>
+    <div class="sidebar-item" onclick="goTo(6)" id="sb-6"><div class="module-num">7</div> Acumulación y Conteo</div>
+    <div class="sidebar-item" onclick="goTo(7)" id="sb-7"><div class="module-num">8</div> Conversión de Tipos</div>
+    <div class="sidebar-quiz">
+      <div class="sidebar-item" onclick="openModal()" id="sb-quiz"><div class="module-num">✦</div> Cuestionario Final</div>
+    </div>
+  </aside>
+
+  <!-- ÁREA DE CONTENIDO -->
+  <main class="content-area">
+
+    <!-- ══ MÓDULO 1 ══ -->
+    <div class="module-panel active" id="mod-0">
+      <div class="module-header">
+        <div class="module-icon" style="background:var(--red-dim)">📦</div>
+        <div class="module-meta">
+          <div class="module-tag">LECCIÓN 01 · FUNDAMENTOS</div>
+          <div class="module-title">¿Qué es una Variable?</div>
+        </div>
+      </div>
+
+      <p class="prose">
+        Imagina que tienes una <strong>cajita mágica</strong>. Puedes guardar un número adentro, poner un nombre en la tapa y después abrir la caja para ver qué hay dentro o cambiarlo. 📦
+        <br><br>
+        En C++, esa cajita se llama <strong>variable</strong>. Cuando guardas un número en una variable, el computador lo recuerda en su memoria hasta que el programa termina.
+      </p>
+
+      <div class="callout info">
+        <span class="callout-icon">💡</span>
+        <div>
+          <strong>¿Para qué sirven las variables?</strong><br>
+          Sirven para guardar información que el programa va a usar: precios, edades, puntajes, temperaturas... ¡cualquier número que necesites calcular!
+        </div>
+      </div>
+
+      <div class="section-title">📌 ¿Cómo se escribe una variable en C++?</div>
+      <p class="prose">
+        Para crear una variable necesitas tres cosas: el <strong>tipo</strong> (qué clase de número es), el <strong>nombre</strong> (cómo la llamas) y el <strong>valor</strong> (el número que guardas).
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+          <div class="code-filename">mi_primera_variable.cpp</div>
+          <div class="code-lang">C++</div>
+        </div>
+        <pre><span class="line"><span class="cm">// Así se crea una variable: tipo  nombre  = valor;</span></span>
+<span class="line"><span class="ty">int</span>    <span class="va">edad</span>        <span class="op">=</span> <span class="nm">11</span><span class="pu">;</span>      <span class="cm">// guarda el número 11</span></span>
+<span class="line"><span class="ty">double</span> <span class="va">precio</span>      <span class="op">=</span> <span class="nm">25.50</span><span class="pu">;</span>   <span class="cm">// guarda 25.50 (tiene decimal)</span></span>
+<span class="line"><span class="ty">float</span>  <span class="va">temperatura</span> <span class="op">=</span> <span class="nm">36.6f</span><span class="pu">;</span>   <span class="cm">// temperatura del cuerpo</span></span>
+<span class="line"></span>
+<span class="line"><span class="cm">// Podemos cambiar el valor cuando queramos:</span></span>
+<span class="line"><span class="va">edad</span> <span class="op">=</span> <span class="nm">12</span><span class="pu">;</span>   <span class="cm">// ¡ahora la cajita guarda 12!</span></span></pre>
+      </div>
+
+      <div class="section-title">🍕 Ejemplo: Calcular la propina en el restaurante</div>
+      <p class="prose">
+        Saliste con tu familia a comer pizza. La cuenta fue Bs. 120 y quieren dejar el 10% de propina al mesero. ¡Vamos a calcular cuánto es con variables!
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+          <div class="code-filename">propina.cpp</div>
+          <div class="code-lang">C++</div>
+        </div>
+        <pre><span class="line"><span class="pp">#include</span> <span class="st">&lt;iostream&gt;</span>     <span class="cm">// necesario para usar cout</span></span>
+<span class="line"><span class="kw">using namespace</span> <span class="fn">std</span><span class="pu">;</span>   <span class="cm">// para no escribir "std::" todo el tiempo</span></span>
+<span class="line"></span>
+<span class="line"><span class="ty">int</span> <span class="fn">main</span><span class="pu">() {</span></span>
+<span class="line">    <span class="cm">// Guardamos los datos en variables con nombres claros</span></span>
+<span class="line">    <span class="ty">double</span> <span class="va">totalCuenta</span>      <span class="op">=</span> <span class="nm">120.0</span><span class="pu">;</span>  <span class="cm">// Bs. 120</span></span>
+<span class="line">    <span class="ty">double</span> <span class="va">porcentajePropina</span> <span class="op">=</span> <span class="nm">0.10</span><span class="pu">;</span>   <span class="cm">// 10% se escribe 0.10</span></span>
+<span class="line">    <span class="ty">double</span> <span class="va">propina</span><span class="pu">;</span>                    <span class="cm">// cajita vacía por ahora</span></span>
+<span class="line"></span>
+<span class="line">    <span class="cm">// Calculamos usando las dos variables</span></span>
+<span class="line">    <span class="va">propina</span> <span class="op">=</span> <span class="va">totalCuenta</span> <span class="op">*</span> <span class="va">porcentajePropina</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line">    <span class="cm">// Mostramos el resultado en pantalla</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Propina al mesero: Bs. "</span> <span class="op">&lt;&lt;</span> <span class="va">propina</span> <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Total a pagar:     Bs. "</span> <span class="op">&lt;&lt;</span> <span class="va">totalCuenta</span> <span class="op">+</span> <span class="va">propina</span> <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line">    <span class="kw">return</span> <span class="nm">0</span><span class="pu">;</span>  <span class="cm">// el programa terminó bien</span></span>
+<span class="line"><span class="pu">}</span></span></pre>
+      </div>
+
+      <div class="terminal">
+        <div class="terminal-header">Lo que verías en la pantalla</div>
+        Propina al mesero: Bs. 12<br>
+        Total a pagar:     Bs. 132
+      </div>
+
+      <div class="callout warning">
+        <span class="callout-icon">⚠️</span>
+        <div>
+          <strong>¡Ponle nombres bonitos a tus variables!</strong><br>
+          Usar nombres como <code>x</code> o <code>a1</code> confunde mucho. Mejor usa nombres que digan lo que guardan, como <code>precioZapatos</code> o <code>edadMiHermano</code>. Así cuando releas el código lo entiendes fácil.
+        </div>
+      </div>
+
+      <div class="callout danger">
+        <span class="callout-icon">🚨</span>
+        <div>
+          <strong>¡No uses la variable antes de crearla!</strong><br>
+          En C++ primero tienes que crear (declarar) la variable y solo después puedes usarla. Si lo intentas al revés, el compilador te avisará con un error.
+        </div>
+      </div>
+
+      <div class="nav-btns">
+        <button class="btn-nav next" onclick="goTo(1)">Siguiente Lección →</button>
+      </div>
+    </div>
+
+    <!-- ══ MÓDULO 2 ══ -->
+    <div class="module-panel" id="mod-1">
+      <div class="module-header">
+        <div class="module-icon" style="background:var(--blue-dim)">🔢</div>
+        <div class="module-meta">
+          <div class="module-tag">LECCIÓN 02 · TIPOS DE DATOS</div>
+          <div class="module-title">Tipos de Variables Numéricas</div>
+        </div>
+      </div>
+
+      <p class="prose">
+        No todas las cajitas son iguales. Algunas son pequeñas y solo guardan números enteros (sin punto), y otras son más grandes y guardan números con decimales. Elegir la cajita correcta es muy importante.
+      </p>
+
+      <div class="section-title">📊 Las cajitas numéricas — tamaños y límites</div>
+
+      <table class="info-table">
+        <tr>
+          <th>Tipo</th><th>Bytes</th><th>Límite mínimo</th><th>Límite máximo</th><th>¿Para qué?</th>
+        </tr>
+        <tr>
+          <td><span class="ty">short</span></td>
+          <td>2</td>
+          <td><span class="limit-badge lb-red">−32 768</span></td>
+          <td><span class="limit-badge lb-grn">32 767</span></td>
+          <td>Días, meses, notas</td>
+        </tr>
+        <tr>
+          <td><span class="ty">int</span></td>
+          <td>4</td>
+          <td><span class="limit-badge lb-red">−2 147 483 648</span></td>
+          <td><span class="limit-badge lb-grn">2 147 483 647</span></td>
+          <td>Edades, puntajes, cantidades</td>
+        </tr>
+        <tr>
+          <td><span class="ty">long</span></td>
+          <td>4–8</td>
+          <td><span class="limit-badge lb-red">−2 147 483 648</span></td>
+          <td><span class="limit-badge lb-grn">2 147 483 647</span></td>
+          <td>Distancias, poblaciones</td>
+        </tr>
+        <tr>
+          <td><span class="ty">long long</span></td>
+          <td>8</td>
+          <td><span class="limit-badge lb-red">−9.2 × 10¹⁸</span></td>
+          <td><span class="limit-badge lb-grn">9.2 × 10¹⁸</span></td>
+          <td>Números astronómicamente grandes</td>
+        </tr>
+        <tr>
+          <td><span class="ty">unsigned int</span></td>
+          <td>4</td>
+          <td><span class="limit-badge lb-ylw">0</span></td>
+          <td><span class="limit-badge lb-grn">4 294 967 295</span></td>
+          <td>Solo positivos (doble rango)</td>
+        </tr>
+        <tr>
+          <td><span class="ty">float</span></td>
+          <td>4</td>
+          <td><span class="limit-badge lb-blue">~1.2 × 10⁻³⁸</span></td>
+          <td><span class="limit-badge lb-blue">~3.4 × 10³⁸</span></td>
+          <td>Decimales (~7 dígitos exactos)</td>
+        </tr>
+        <tr>
+          <td><span class="ty">double</span></td>
+          <td>8</td>
+          <td><span class="limit-badge lb-blue">~2.2 × 10⁻³⁰⁸</span></td>
+          <td><span class="limit-badge lb-blue">~1.8 × 10³⁰⁸</span></td>
+          <td>Decimales (~15 dígitos exactos)</td>
+        </tr>
+        <tr>
+          <td><span class="ty">long double</span></td>
+          <td>10–16</td>
+          <td><span class="limit-badge lb-blue">~3.3 × 10⁻⁴⁹³²</span></td>
+          <td><span class="limit-badge lb-blue">~1.1 × 10⁴⁹³²</span></td>
+          <td>Física, astronomía avanzada</td>
+        </tr>
+      </table>
+
+      <div class="callout info">
+        <span class="callout-icon">💡</span>
+        <div>
+          <strong>¿Cómo usar los límites en el código?</strong><br>
+          Puedes ver los límites exactos en tu computador incluyendo la librería <code>&lt;climits&gt;</code> y usando constantes como <code>INT_MAX</code>, <code>INT_MIN</code>, <code>SHRT_MAX</code>. ¡El computador mismo te dice los valores!
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+          <div class="code-filename">limites.cpp</div>
+          <div class="code-lang">C++</div>
+        </div>
+        <pre><span class="line"><span class="pp">#include</span> <span class="st">&lt;iostream&gt;</span></span>
+<span class="line"><span class="pp">#include</span> <span class="st">&lt;climits&gt;</span>   <span class="cm">// librería con los límites de tipos enteros</span></span>
+<span class="line"><span class="pp">#include</span> <span class="st">&lt;cfloat&gt;</span>    <span class="cm">// librería con los límites de tipos decimales</span></span>
+<span class="line"><span class="kw">using namespace</span> <span class="fn">std</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line"><span class="ty">int</span> <span class="fn">main</span><span class="pu">() {</span></span>
+<span class="line">    <span class="cm">// Límites de tipos enteros</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"short  max: "</span> <span class="op">&lt;&lt;</span> <span class="mc">SHRT_MAX</span>  <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span>  <span class="cm">// 32767</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"int    max: "</span> <span class="op">&lt;&lt;</span> <span class="mc">INT_MAX</span>   <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span>  <span class="cm">// 2147483647</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"int    min: "</span> <span class="op">&lt;&lt;</span> <span class="mc">INT_MIN</span>   <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span>  <span class="cm">// -2147483648</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"long   max: "</span> <span class="op">&lt;&lt;</span> <span class="mc">LONG_MAX</span>  <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line">    <span class="cm">// Límites de tipos decimales</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"float  max: "</span> <span class="op">&lt;&lt;</span> <span class="mc">FLT_MAX</span>  <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"double max: "</span> <span class="op">&lt;&lt;</span> <span class="mc">DBL_MAX</span>  <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line">    <span class="kw">return</span> <span class="nm">0</span><span class="pu">;</span></span>
+<span class="line"><span class="pu">}</span></span></pre>
+      </div>
+
+      <div class="terminal">
+        <div class="terminal-header">Lo que verías en la pantalla</div>
+        short  max: 32767<br>
+        int    max: 2147483647<br>
+        int    min: -2147483648<br>
+        long   max: 2147483647<br>
+        float  max: 3.40282e+38<br>
+        double max: 1.79769e+308
+      </div>
+
+      <div class="section-title">🌌 Ejemplo: Datos del Sistema Solar</div>
+      <p class="prose">
+        Vamos a guardar información sobre el espacio usando diferentes tipos de variables. ¡Así verás para qué sirve cada uno!
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+          <div class="code-filename">sistema_solar.cpp</div>
+          <div class="code-lang">C++</div>
+        </div>
+        <pre><span class="line"><span class="pp">#include</span> <span class="st">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">using namespace</span> <span class="fn">std</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line"><span class="ty">int</span> <span class="fn">main</span><span class="pu">() {</span></span>
+<span class="line">    <span class="cm">// int: los planetas son pocos, caben bien en int</span></span>
+<span class="line">    <span class="ty">int</span> <span class="va">numPlanetas</span> <span class="op">=</span> <span class="nm">8</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line">    <span class="cm">// long: la distancia en km es un número enorme</span></span>
+<span class="line">    <span class="ty">long</span> <span class="va">distanciaTierraLuna</span> <span class="op">=</span> <span class="nm">384400</span><span class="pu">;</span>   <span class="cm">// kilómetros</span></span>
+<span class="line">    <span class="ty">long</span> <span class="va">distanciaTierraSol</span>  <span class="op">=</span> <span class="nm">149600000</span><span class="pu">;</span> <span class="cm">// kilómetros</span></span>
+<span class="line"></span>
+<span class="line">    <span class="cm">// double: la velocidad tiene decimales importantes</span></span>
+<span class="line">    <span class="ty">double</span> <span class="va">velocidadLuz</span> <span class="op">=</span> <span class="nm">299792.458</span><span class="pu">;</span> <span class="cm">// km/s</span></span>
+<span class="line"></span>
+<span class="line">    <span class="cm">// float: temperatura aproximada, no necesitamos tanta precisión</span></span>
+<span class="line">    <span class="ty">float</span> <span class="va">tempSol</span> <span class="op">=</span> <span class="nm">5778.0f</span><span class="pu">;</span>  <span class="cm">// Kelvin (la f al final indica float)</span></span>
+<span class="line"></span>
+<span class="line">    <span class="cm">// Calculamos cuántos segundos tarda la luz en llegar a la Luna</span></span>
+<span class="line">    <span class="ty">double</span> <span class="va">segundosLuz</span> <span class="op">=</span> <span class="va">distanciaTierraLuna</span> <span class="op">/</span> <span class="va">velocidadLuz</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Planetas del sistema solar: "</span> <span class="op">&lt;&lt;</span> <span class="va">numPlanetas</span> <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Luz Tierra-Luna: "</span> <span class="op">&lt;&lt;</span> <span class="va">segundosLuz</span> <span class="op">&lt;&lt;</span> <span class="st">" segundos"</span> <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Temperatura del Sol: "</span> <span class="op">&lt;&lt;</span> <span class="va">tempSol</span> <span class="op">&lt;&lt;</span> <span class="st">" K"</span> <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line">    <span class="kw">return</span> <span class="nm">0</span><span class="pu">;</span></span>
+<span class="line"><span class="pu">}</span></span></pre>
+      </div>
+
+      <div class="terminal">
+        <div class="terminal-header">Lo que verías en la pantalla</div>
+        Planetas del sistema solar: 8<br>
+        Luz Tierra-Luna: 1.28199 segundos<br>
+        Temperatura del Sol: 5778 K
+      </div>
+
+      <div class="callout danger">
+        <span class="callout-icon">🚨</span>
+        <div>
+          <strong>¡Cuidado con los números muy grandes en int!</strong><br>
+          Si intentas guardar el número 3,000,000,000 en un <code>int</code>, ¡saldrá un número raro o negativo! Eso se llama "desbordamiento". Para números muy grandes usa <code>long</code> o <code>long long</code>.
+        </div>
+      </div>
+
+      <div class="callout warning">
+        <span class="callout-icon">⚠️</span>
+        <div>
+          <strong>¿float o double?</strong><br>
+          Para precios de dinero y cálculos importantes usa siempre <code>double</code>. El <code>float</code> es menos exacto y puede acumular pequeños errores que en la vida real hacen diferencia.
+        </div>
+      </div>
+
+      <div class="nav-btns">
+        <button class="btn-nav" onclick="goTo(0)">← Anterior</button>
+        <button class="btn-nav next" onclick="goTo(2)">Siguiente Lección →</button>
+      </div>
+    </div>
+
+    <!-- ══ MÓDULO 3 ══ -->
+    <div class="module-panel" id="mod-2">
+      <div class="module-header">
+        <div class="module-icon" style="background:rgba(110,231,160,.1)">⚙️</div>
+        <div class="module-meta">
+          <div class="module-tag">LECCIÓN 03 · OPERACIONES</div>
+          <div class="module-title">Operaciones Aritméticas</div>
+        </div>
+      </div>
+
+      <p class="prose">
+        ¡Con C++ puedes hacer las mismas operaciones matemáticas que aprendes en la escuela! Suma, resta, multiplicación, división y hasta el resto de una división. Todo usando el teclado.
+      </p>
+
+      <table class="info-table">
+        <tr><th>Operación</th><th>Símbolo en C++</th><th>Ejemplo</th><th>Resultado</th></tr>
+        <tr><td>Suma</td><td><span class="op">+</span></td><td><code>10 + 3</code></td><td>13</td></tr>
+        <tr><td>Resta</td><td><span class="op">-</span></td><td><code>10 - 3</code></td><td>7</td></tr>
+        <tr><td>Multiplicación</td><td><span class="op">*</span></td><td><code>10 * 3</code></td><td>30</td></tr>
+        <tr><td>División</td><td><span class="op">/</span></td><td><code>10 / 3</code></td><td>3 ó 3.33...</td></tr>
+        <tr><td>Resto (módulo)</td><td><span class="op">%</span></td><td><code>10 % 3</code></td><td>1</td></tr>
+      </table>
+
+      <div class="section-title">🏠 Ejemplo: Calcular el área de tu habitación</div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+          <div class="code-filename">habitacion.cpp</div>
+          <div class="code-lang">C++</div>
+        </div>
+        <pre><span class="line"><span class="pp">#include</span> <span class="st">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">using namespace</span> <span class="fn">std</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line"><span class="ty">int</span> <span class="fn">main</span><span class="pu">() {</span></span>
+<span class="line">    <span class="cm">// Medidas de la habitación en metros</span></span>
+<span class="line">    <span class="ty">double</span> <span class="va">largo</span>  <span class="op">=</span> <span class="nm">5.5</span><span class="pu">;</span>   <span class="cm">// metros</span></span>
+<span class="line">    <span class="ty">double</span> <span class="va">ancho</span>  <span class="op">=</span> <span class="nm">4.2</span><span class="pu">;</span>   <span class="cm">// metros</span></span>
+<span class="line">    <span class="ty">double</span> <span class="va">altura</span> <span class="op">=</span> <span class="nm">2.8</span><span class="pu">;</span>   <span class="cm">// metros</span></span>
+<span class="line"></span>
+<span class="line">    <span class="cm">// Calculamos usando multiplicación y suma</span></span>
+<span class="line">    <span class="ty">double</span> <span class="va">areaPiso</span>   <span class="op">=</span> <span class="va">largo</span> <span class="op">*</span> <span class="va">ancho</span><span class="pu">;</span>             <span class="cm">// m²</span></span>
+<span class="line">    <span class="ty">double</span> <span class="va">perimetro</span>  <span class="op">=</span> <span class="nm">2</span> <span class="op">*</span> <span class="pu">(</span><span class="va">largo</span> <span class="op">+</span> <span class="va">ancho</span><span class="pu">);</span>      <span class="cm">// m</span></span>
+<span class="line">    <span class="ty">double</span> <span class="va">volumen</span>    <span class="op">=</span> <span class="va">largo</span> <span class="op">*</span> <span class="va">ancho</span> <span class="op">*</span> <span class="va">altura</span><span class="pu">;</span>   <span class="cm">// m³</span></span>
+<span class="line">    <span class="ty">double</span> <span class="va">precioCeramica</span> <span class="op">=</span> <span class="nm">85.0</span><span class="pu">;</span>                <span class="cm">// Bs. por cada m²</span></span>
+<span class="line">    <span class="ty">double</span> <span class="va">costoTotal</span> <span class="op">=</span> <span class="va">areaPiso</span> <span class="op">*</span> <span class="va">precioCeramica</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"=== MI HABITACIÓN ==="</span>           <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Área del piso: "</span> <span class="op">&lt;&lt;</span> <span class="va">areaPiso</span>   <span class="op">&lt;&lt;</span> <span class="st">" m²"</span>  <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Perímetro:     "</span> <span class="op">&lt;&lt;</span> <span class="va">perimetro</span>  <span class="op">&lt;&lt;</span> <span class="st">" m"</span>   <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Volumen:       "</span> <span class="op">&lt;&lt;</span> <span class="va">volumen</span>    <span class="op">&lt;&lt;</span> <span class="st">" m³"</span>  <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Costo cerámica:Bs. "</span> <span class="op">&lt;&lt;</span> <span class="va">costoTotal</span> <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line">    <span class="kw">return</span> <span class="nm">0</span><span class="pu">;</span></span>
+<span class="line"><span class="pu">}</span></span></pre>
+      </div>
+
+      <div class="terminal">
+        <div class="terminal-header">Lo que verías en la pantalla</div>
+        === MI HABITACIÓN ===<br>
+        Área del piso: 23.1 m²<br>
+        Perímetro:     19.4 m<br>
+        Volumen:       64.68 m³<br>
+        Costo cerámica:Bs. 1963.5
+      </div>
+
+      <div class="callout magic">
+        <span class="callout-icon">🧠</span>
+        <div>
+          <strong>Piensa como programador:</strong><br>
+          Cuando ves un problema de la vida real, piensa: ¿qué datos necesito? (esas son tus variables). ¿Qué operaciones los conectan? (esas son las matemáticas). ¡Eso es programar!
+        </div>
+      </div>
+
+      <div class="callout danger">
+        <span class="callout-icon">🚨</span>
+        <div>
+          <strong>¡Trampa de la división!</strong><br>
+          Si escribes <code>7 / 2</code> y los dos son <code>int</code>, C++ da como resultado <strong>3</strong> (no 3.5). ¡Corta el decimal! Para obtener 3.5 escribe <code>7.0 / 2</code>. Este es uno de los errores más frecuentes.
+        </div>
+      </div>
+
+      <div class="section-title">🔤 ¿Cómo escribir símbolos especiales? — Tabla ASCII</div>
+      <p class="prose">
+        Cuando escribes títulos en tus programas con <code>cout</code>, a veces quieres poner símbolos como <strong>═</strong>, <strong>★</strong>, <strong>♦</strong>, <strong>©</strong> o líneas decorativas. Esos símbolos se llaman caracteres <strong>ASCII extendido</strong> y se pueden insertar con su código numérico. ¡Haz clic en cualquier símbolo para copiarlo!
+      </p>
+
+      <div class="ascii-copy-hint">
+        <span>👆</span> Haz clic en un símbolo para copiarlo al portapapeles
+      </div>
+
+      <div id="ascii-grid" class="ascii-grid"></div>
+
+      <div class="section-title">💻 ¿Cómo uso estos símbolos en C++?</div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+          <div class="code-filename">titulos_bonitos.cpp</div>
+          <div class="code-lang">C++</div>
+        </div>
+        <pre><span class="line"><span class="pp">#include</span> <span class="st">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">using namespace</span> <span class="fn">std</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line"><span class="ty">int</span> <span class="fn">main</span><span class="pu">() {</span></span>
+<span class="line">    <span class="cm">// Método 1: pegar el símbolo directamente en el string</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"╔══════════════════╗"</span> <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"║  MI PROGRAMA  ★  ║"</span> <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"╚══════════════════╝"</span> <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line">    <span class="cm">// Método 2: usar el código ASCII numérico con char()</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="fn">char</span><span class="pu">(</span><span class="nm">201</span><span class="pu">)</span><span class="pu">;</span>   <span class="cm">// imprime ╔</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="fn">char</span><span class="pu">(</span><span class="nm">205</span><span class="pu">)</span><span class="pu">;</span>   <span class="cm">// imprime ═</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="fn">char</span><span class="pu">(</span><span class="nm">187</span><span class="pu">)</span><span class="pu">;</span>   <span class="cm">// imprime ╗</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line">    <span class="cm">// Método 3: guardar el código en una variable int</span></span>
+<span class="line">    <span class="ty">int</span> <span class="va">codigoEstrella</span> <span class="op">=</span> <span class="nm">42</span><span class="pu">;</span>   <span class="cm">// código ASCII de *</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="fn">char</span><span class="pu">(</span><span class="va">codigoEstrella</span><span class="pu">)</span> <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span>  <span class="cm">// imprime *</span></span>
+<span class="line"></span>
+<span class="line">    <span class="kw">return</span> <span class="nm">0</span><span class="pu">;</span></span>
+<span class="line"><span class="pu">}</span></span></pre>
+      </div>
+
+      <div class="terminal">
+        <div class="terminal-header">Lo que verías en la pantalla</div>
+        ╔══════════════════╗<br>
+        ║  MI PROGRAMA  ★  ║<br>
+        ╚══════════════════╝<br>
+        ╔═╗<br>
+        *
+      </div>
+
+      <div class="callout success">
+        <span class="callout-icon">✅</span>
+        <div>
+          <strong>Tip de diseño:</strong><br>
+          Los símbolos de líneas (╔ ═ ╗ ║ ╚ ╝) son perfectos para crear marcos y títulos decorativos. Los símbolos ★ ♦ ♥ ♣ sirven para hacer tus programas más divertidos y llamativos.
+        </div>
+      </div>
+
+      <div class="nav-btns">
+        <button class="btn-nav" onclick="goTo(1)">← Anterior</button>
+        <button class="btn-nav next" onclick="goTo(3)">Siguiente Lección →</button>
+      </div>
+    </div>
+
+    <!-- ══ MÓDULO 4 ══ -->
+    <div class="module-panel" id="mod-3">
+      <div class="module-header">
+        <div class="module-icon" style="background:rgba(255,217,125,.1)">✨</div>
+        <div class="module-meta">
+          <div class="module-tag">LECCIÓN 04 · MAGIA MATEMÁTICA</div>
+          <div class="module-title">Trucos con Suma y Resta</div>
+        </div>
+      </div>
+
+      <p class="prose">
+        ¿Sabías que con simples sumas y restas puedes hacer cosas que parecen magia? Con variables puedes resolver problemas del día a día de forma muy elegante. ¡Mira estos trucos!
+      </p>
+
+      <div class="trick-card">
+        <div class="trick-card-header">
+          <span style="font-size:1.5rem">🎩</span>
+          <div>
+            <div class="trick-card-title">Truco #1: Intercambiar dos números sin una tercera variable</div>
+            <div class="trick-card-badge">¡Parece imposible!</div>
+          </div>
+        </div>
+        <p style="font-size:.93rem;color:var(--text2);line-height:1.7">
+          Normalmente, para cambiar los valores de dos cajitas necesitas una tercera cajita auxiliar. Pero con suma y resta, ¡se puede sin la tercera cajita!
+        </p>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+          <div class="code-filename">intercambio_magico.cpp</div>
+          <div class="code-lang">C++</div>
+        </div>
+        <pre><span class="line"><span class="pp">#include</span> <span class="st">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">using namespace</span> <span class="fn">std</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line"><span class="ty">int</span> <span class="fn">main</span><span class="pu">() {</span></span>
+<span class="line">    <span class="ty">int</span> <span class="va">a</span> <span class="op">=</span> <span class="nm">45</span><span class="pu">;</span>  <span class="cm">// primer número</span></span>
+<span class="line">    <span class="ty">int</span> <span class="va">b</span> <span class="op">=</span> <span class="nm">78</span><span class="pu">;</span>  <span class="cm">// segundo número</span></span>
+<span class="line"></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Antes: a="</span> <span class="op">&lt;&lt;</span> <span class="va">a</span> <span class="op">&lt;&lt;</span> <span class="st">", b="</span> <span class="op">&lt;&lt;</span> <span class="va">b</span> <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line">    <span class="cm">// Truco del intercambio con suma y resta</span></span>
+<span class="line">    <span class="va">a</span> <span class="op">=</span> <span class="va">a</span> <span class="op">+</span> <span class="va">b</span><span class="pu">;</span>  <span class="cm">// a guarda la suma: 45+78 = 123</span></span>
+<span class="line">    <span class="va">b</span> <span class="op">=</span> <span class="va">a</span> <span class="op">-</span> <span class="va">b</span><span class="pu">;</span>  <span class="cm">// b = 123-78 = 45 (¡b ahora tiene el valor original de a!)</span></span>
+<span class="line">    <span class="va">a</span> <span class="op">=</span> <span class="va">a</span> <span class="op">-</span> <span class="va">b</span><span class="pu">;</span>  <span class="cm">// a = 123-45 = 78 (¡a ahora tiene el valor original de b!)</span></span>
+<span class="line"></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Después: a="</span> <span class="op">&lt;&lt;</span> <span class="va">a</span> <span class="op">&lt;&lt;</span> <span class="st">", b="</span> <span class="op">&lt;&lt;</span> <span class="va">b</span> <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line">    <span class="cm">// ¡Los valores se intercambiaron solos!</span></span>
+<span class="line"></span>
+<span class="line">    <span class="kw">return</span> <span class="nm">0</span><span class="pu">;</span></span>
+<span class="line"><span class="pu">}</span></span></pre>
+      </div>
+
+      <div class="terminal">
+        <div class="terminal-header">Lo que verías en la pantalla</div>
+        Antes: a=45, b=78<br>
+        Después: a=78, b=45
+      </div>
+
+      <div class="section-title">🐷 Truco #2: Mi alcancía con una meta de ahorro</div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+          <div class="code-filename">alcancia.cpp</div>
+          <div class="code-lang">C++</div>
+        </div>
+        <pre><span class="line"><span class="pp">#include</span> <span class="st">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">using namespace</span> <span class="fn">std</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line"><span class="ty">int</span> <span class="fn">main</span><span class="pu">() {</span></span>
+<span class="line">    <span class="ty">double</span> <span class="va">metaAhorro</span>  <span class="op">=</span> <span class="nm">500.0</span><span class="pu">;</span>  <span class="cm">// quiero ahorrar Bs. 500</span></span>
+<span class="line">    <span class="ty">double</span> <span class="va">ahorroActual</span> <span class="op">=</span> <span class="nm">0.0</span><span class="pu">;</span>   <span class="cm">// empezamos en cero</span></span>
+<span class="line"></span>
+<span class="line">    <span class="cm">// Simulamos los depósitos de cada semana</span></span>
+<span class="line">    <span class="va">ahorroActual</span> <span class="op">=</span> <span class="va">ahorroActual</span> <span class="op">+</span> <span class="nm">75.0</span><span class="pu">;</span>   <span class="cm">// semana 1: guardé 75</span></span>
+<span class="line">    <span class="va">ahorroActual</span> <span class="op">=</span> <span class="va">ahorroActual</span> <span class="op">+</span> <span class="nm">120.0</span><span class="pu">;</span>  <span class="cm">// semana 2: guardé 120</span></span>
+<span class="line">    <span class="va">ahorroActual</span> <span class="op">=</span> <span class="va">ahorroActual</span> <span class="op">-</span> <span class="nm">30.0</span><span class="pu">;</span>   <span class="cm">// semana 3: gasté 30 :(</span></span>
+<span class="line">    <span class="va">ahorroActual</span> <span class="op">=</span> <span class="va">ahorroActual</span> <span class="op">+</span> <span class="nm">200.0</span><span class="pu">;</span>  <span class="cm">// semana 4: guardé 200</span></span>
+<span class="line"></span>
+<span class="line">    <span class="ty">double</span> <span class="va">faltante</span> <span class="op">=</span> <span class="va">metaAhorro</span> <span class="op">-</span> <span class="va">ahorroActual</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Ahorro actual: Bs. "</span> <span class="op">&lt;&lt;</span> <span class="va">ahorroActual</span> <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Te falta ahorrar: Bs. "</span> <span class="op">&lt;&lt;</span> <span class="va">faltante</span> <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line">    <span class="kw">return</span> <span class="nm">0</span><span class="pu">;</span></span>
+<span class="line"><span class="pu">}</span></span></pre>
+      </div>
+
+      <div class="terminal">
+        <div class="terminal-header">Lo que verías en la pantalla</div>
+        Ahorro actual: Bs. 365<br>
+        Te falta ahorrar: Bs. 135
+      </div>
+
+      <div class="callout magic">
+        <span class="callout-icon">🧠</span>
+        <div>
+          <strong>¡Dato importante!</strong><br>
+          Mira la línea <code>ahorroActual = ahorroActual + 75</code>. Esto se llama <strong>acumular</strong>: la variable se actualiza a sí misma sumándose un nuevo valor. Es uno de los patrones más usados en programación. En la siguiente lección veremos un atajo para escribirlo más rápido.
+        </div>
+      </div>
+
+      <div class="nav-btns">
+        <button class="btn-nav" onclick="goTo(2)">← Anterior</button>
+        <button class="btn-nav next" onclick="goTo(4)">Siguiente Lección →</button>
+      </div>
+    </div>
+
+    <!-- ══ MÓDULO 5 ══ -->
+    <div class="module-panel" id="mod-4">
+      <div class="module-header">
+        <div class="module-icon" style="background:rgba(198,120,221,.1)">🌟</div>
+        <div class="module-meta">
+          <div class="module-tag">LECCIÓN 05 · MULTIPLICACIÓN</div>
+          <div class="module-title">Magia con la Multiplicación</div>
+        </div>
+      </div>
+
+      <p class="prose">
+        La multiplicación es el operador más poderoso del día a día. Con ella puedes calcular precios de muchas cosas, áreas, el crecimiento del dinero en el banco y hasta hacer trucos de magia mental. ¡Mira!
+      </p>
+
+      <div class="trick-card">
+        <div class="trick-card-header">
+          <span style="font-size:1.5rem">🧙</span>
+          <div>
+            <div class="trick-card-title">Truco mental: ¡Adivino tu número favorito y tu edad!</div>
+            <div class="trick-card-badge">¡Parece brujería!</div>
+          </div>
+        </div>
+        <p style="font-size:.93rem;color:var(--text2);line-height:1.7">
+          Piensa en un número del 1 al 9. Sigue las instrucciones del código y al final el resultado tendrá <em>tu número favorito</em> seguido de <em>tu edad</em>. ¡Pruébalo con tus compañeros!
+        </p>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+          <div class="code-filename">truco_magico.cpp</div>
+          <div class="code-lang">C++</div>
+        </div>
+        <pre><span class="line"><span class="pp">#include</span> <span class="st">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">using namespace</span> <span class="fn">std</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line"><span class="ty">int</span> <span class="fn">main</span><span class="pu">() {</span></span>
+<span class="line">    <span class="ty">int</span> <span class="va">favorito</span>  <span class="op">=</span> <span class="nm">7</span><span class="pu">;</span>   <span class="cm">// ← cambia por tu número favorito (del 1 al 9)</span></span>
+<span class="line">    <span class="ty">int</span> <span class="va">edad</span>      <span class="op">=</span> <span class="nm">11</span><span class="pu">;</span>  <span class="cm">// ← cambia por tu edad</span></span>
+<span class="line">    <span class="ty">int</span> <span class="va">resultado</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line">    <span class="cm">// Pasos del truco mágico</span></span>
+<span class="line">    <span class="va">resultado</span> <span class="op">=</span> <span class="va">favorito</span> <span class="op">*</span> <span class="nm">2</span><span class="pu">;</span>       <span class="cm">// paso 1: multiplica por 2</span></span>
+<span class="line">    <span class="va">resultado</span> <span class="op">=</span> <span class="va">resultado</span> <span class="op">+</span> <span class="nm">5</span><span class="pu">;</span>     <span class="cm">// paso 2: suma 5</span></span>
+<span class="line">    <span class="va">resultado</span> <span class="op">=</span> <span class="va">resultado</span> <span class="op">*</span> <span class="nm">50</span><span class="pu">;</span>    <span class="cm">// paso 3: multiplica por 50</span></span>
+<span class="line">    <span class="va">resultado</span> <span class="op">=</span> <span class="va">resultado</span> <span class="op">+</span> <span class="va">edad</span><span class="pu">;</span>  <span class="cm">// paso 4: suma tu edad</span></span>
+<span class="line">    <span class="va">resultado</span> <span class="op">=</span> <span class="va">resultado</span> <span class="op">+</span> <span class="nm">115</span><span class="pu">;</span>   <span class="cm">// paso 5: suma 115</span></span>
+<span class="line">    <span class="va">resultado</span> <span class="op">=</span> <span class="va">resultado</span> <span class="op">-</span> <span class="nm">2025</span><span class="pu">;</span>  <span class="cm">// paso 6: resta el año actual</span></span>
+<span class="line"></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"El resultado mágico es: "</span> <span class="op">&lt;&lt;</span> <span class="va">resultado</span> <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line">    <span class="cm">// Con favorito=7 y edad=11 → resultado=711</span></span>
+<span class="line">    <span class="cm">// Las centenas y decenas = tu favorito, las unidades = tu edad</span></span>
+<span class="line"></span>
+<span class="line">    <span class="kw">return</span> <span class="nm">0</span><span class="pu">;</span></span>
+<span class="line"><span class="pu">}</span></span></pre>
+      </div>
+
+      <div class="terminal">
+        <div class="terminal-header">Lo que verías en la pantalla</div>
+        El resultado mágico es: 711
+      </div>
+
+      <div class="section-title">💰 El dinero crece: Interés compuesto</div>
+      <p class="prose">
+        Si guardas Bs. 1000 en el banco y cada año te dan el 5% de lo que tienes, ¿cuánto dinero tendrías en 5 años? Con multiplicación es facilísimo calcularlo.
+      </p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+          <div class="code-filename">dinero_crece.cpp</div>
+          <div class="code-lang">C++</div>
+        </div>
+        <pre><span class="line"><span class="pp">#include</span> <span class="st">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">using namespace</span> <span class="fn">std</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line"><span class="ty">int</span> <span class="fn">main</span><span class="pu">() {</span></span>
+<span class="line">    <span class="ty">double</span> <span class="va">dinero</span>  <span class="op">=</span> <span class="nm">1000.0</span><span class="pu">;</span>  <span class="cm">// Bs. 1000 al inicio</span></span>
+<span class="line">    <span class="ty">double</span> <span class="va">interes</span> <span class="op">=</span> <span class="nm">0.05</span><span class="pu">;</span>    <span class="cm">// 5% anual</span></span>
+<span class="line">    <span class="ty">double</span> <span class="va">factor</span>  <span class="op">=</span> <span class="nm">1.0</span> <span class="op">+</span> <span class="va">interes</span><span class="pu">;</span>  <span class="cm">// = 1.05</span></span>
+<span class="line"></span>
+<span class="line">    <span class="cm">// Cada año multiplicamos por el factor 1.05</span></span>
+<span class="line">    <span class="ty">double</span> <span class="va">anio1</span> <span class="op">=</span> <span class="va">dinero</span> <span class="op">*</span> <span class="va">factor</span><span class="pu">;</span>            <span class="cm">// año 1</span></span>
+<span class="line">    <span class="ty">double</span> <span class="va">anio2</span> <span class="op">=</span> <span class="va">anio1</span>  <span class="op">*</span> <span class="va">factor</span><span class="pu">;</span>            <span class="cm">// año 2</span></span>
+<span class="line">    <span class="ty">double</span> <span class="va">anio3</span> <span class="op">=</span> <span class="va">anio2</span>  <span class="op">*</span> <span class="va">factor</span><span class="pu">;</span>            <span class="cm">// año 3</span></span>
+<span class="line">    <span class="ty">double</span> <span class="va">anio5</span> <span class="op">=</span> <span class="va">anio3</span>  <span class="op">*</span> <span class="va">factor</span> <span class="op">*</span> <span class="va">factor</span><span class="pu">;</span>  <span class="cm">// años 4 y 5</span></span>
+<span class="line">    <span class="ty">double</span> <span class="va">ganancia</span> <span class="op">=</span> <span class="va">anio5</span> <span class="op">-</span> <span class="va">dinero</span><span class="pu">;</span>          <span class="cm">// lo que gané</span></span>
+<span class="line"></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Dinero inicial: Bs. "</span> <span class="op">&lt;&lt;</span> <span class="va">dinero</span>   <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Al año 1:       Bs. "</span> <span class="op">&lt;&lt;</span> <span class="va">anio1</span>    <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Al año 3:       Bs. "</span> <span class="op">&lt;&lt;</span> <span class="va">anio3</span>    <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Al año 5:       Bs. "</span> <span class="op">&lt;&lt;</span> <span class="va">anio5</span>    <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Ganancia total: Bs. "</span> <span class="op">&lt;&lt;</span> <span class="va">ganancia</span> <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line">    <span class="kw">return</span> <span class="nm">0</span><span class="pu">;</span></span>
+<span class="line"><span class="pu">}</span></span></pre>
+      </div>
+
+      <div class="terminal">
+        <div class="terminal-header">Lo que verías en la pantalla</div>
+        Dinero inicial: Bs. 1000<br>
+        Al año 1:       Bs. 1050<br>
+        Al año 3:       Bs. 1157.63<br>
+        Al año 5:       Bs. 1276.28<br>
+        Ganancia total: Bs. 276.28
+      </div>
+
+      <div class="callout success">
+        <span class="callout-icon">✅</span>
+        <div>
+          <strong>Valores que no cambian nunca:</strong><br>
+          Si tienes un valor que jamás va a cambiar (como el número PI = 3.14159), puedes agregar la palabra <code>const</code> antes del tipo. Así el computador no te deja cambiarla por error: <code>const double PI = 3.14159;</code>
+        </div>
+      </div>
+
+      <div class="nav-btns">
+        <button class="btn-nav" onclick="goTo(3)">← Anterior</button>
+        <button class="btn-nav next" onclick="goTo(5)">Siguiente Lección →</button>
+      </div>
+    </div>
+
+    <!-- ══ MÓDULO 6 ══ -->
+    <div class="module-panel" id="mod-5">
+      <div class="module-header">
+        <div class="module-icon" style="background:var(--blue-dim)">➗</div>
+        <div class="module-meta">
+          <div class="module-tag">LECCIÓN 06 · DIVISIÓN Y RESTO</div>
+          <div class="module-title">División y el Operador Módulo</div>
+        </div>
+      </div>
+
+      <p class="prose">
+        La división parece fácil, pero tiene una trampa en C++. Y el símbolo <strong>%</strong> (llamado módulo o resto) es un superpoder secreto: te dice cuánto "sobra" al dividir, ¡y sirve para muchísimas cosas de la vida real!
+      </p>
+
+      <div class="section-title">⏰ Truco: Convertir minutos en horas y minutos</div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+          <div class="code-filename">tiempo.cpp</div>
+          <div class="code-lang">C++</div>
+        </div>
+        <pre><span class="line"><span class="pp">#include</span> <span class="st">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">using namespace</span> <span class="fn">std</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line"><span class="ty">int</span> <span class="fn">main</span><span class="pu">() {</span></span>
+<span class="line">    <span class="ty">int</span> <span class="va">totalMinutos</span> <span class="op">=</span> <span class="nm">197</span><span class="pu">;</span>  <span class="cm">// una película muy larga</span></span>
+<span class="line"></span>
+<span class="line">    <span class="cm">// División entera: ¿cuántas horas completas hay?</span></span>
+<span class="line">    <span class="ty">int</span> <span class="va">horas</span> <span class="op">=</span> <span class="va">totalMinutos</span> <span class="op">/</span> <span class="nm">60</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line">    <span class="cm">// Módulo: ¿cuántos minutos sobran después de las horas completas?</span></span>
+<span class="line">    <span class="ty">int</span> <span class="va">minutosRestantes</span> <span class="op">=</span> <span class="va">totalMinutos</span> <span class="op">%</span> <span class="nm">60</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="va">totalMinutos</span> <span class="op">&lt;&lt;</span> <span class="st">" minutos = "</span></span>
+<span class="line">         <span class="op">&lt;&lt;</span> <span class="va">horas</span> <span class="op">&lt;&lt;</span> <span class="st">" horas y "</span></span>
+<span class="line">         <span class="op">&lt;&lt;</span> <span class="va">minutosRestantes</span> <span class="op">&lt;&lt;</span> <span class="st">" minutos"</span> <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line">    <span class="cm">// Otro uso genial: saber si un número es par o impar</span></span>
+<span class="line">    <span class="ty">int</span> <span class="va">numero</span> <span class="op">=</span> <span class="nm">42</span><span class="pu">;</span></span>
+<span class="line">    <span class="ty">int</span> <span class="va">resto</span>  <span class="op">=</span> <span class="va">numero</span> <span class="op">%</span> <span class="nm">2</span><span class="pu">;</span>  <span class="cm">// si el resto es 0, es par; si es 1, es impar</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="va">numero</span> <span class="op">&lt;&lt;</span> <span class="st">" % 2 = "</span> <span class="op">&lt;&lt;</span> <span class="va">resto</span> <span class="op">&lt;&lt;</span> <span class="st">" → ¡es par!"</span> <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line">    <span class="kw">return</span> <span class="nm">0</span><span class="pu">;</span></span>
+<span class="line"><span class="pu">}</span></span></pre>
+      </div>
+
+      <div class="terminal">
+        <div class="terminal-header">Lo que verías en la pantalla</div>
+        197 minutos = 3 horas y 17 minutos<br>
+        42 % 2 = 0 → ¡es par!
+      </div>
+
+      <div class="section-title">🍬 Ejemplo: Repartir caramelos en el salón</div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+          <div class="code-filename">caramelos.cpp</div>
+          <div class="code-lang">C++</div>
+        </div>
+        <pre><span class="line"><span class="pp">#include</span> <span class="st">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">using namespace</span> <span class="fn">std</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line"><span class="ty">int</span> <span class="fn">main</span><span class="pu">() {</span></span>
+<span class="line">    <span class="ty">int</span> <span class="va">totalCaramelos</span>  <span class="op">=</span> <span class="nm">100</span><span class="pu">;</span>  <span class="cm">// tienes 100 caramelos</span></span>
+<span class="line">    <span class="ty">int</span> <span class="va">numEstudiantes</span>  <span class="op">=</span> <span class="nm">7</span><span class="pu">;</span>    <span class="cm">// hay 7 compañeros</span></span>
+<span class="line"></span>
+<span class="line">    <span class="cm">// ¿Cuántos le tocan a cada uno?</span></span>
+<span class="line">    <span class="ty">int</span> <span class="va">porEstudiante</span> <span class="op">=</span> <span class="va">totalCaramelos</span> <span class="op">/</span> <span class="va">numEstudiantes</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line">    <span class="cm">// ¿Cuántos caramelos sobran? (no se pueden partir)</span></span>
+<span class="line">    <span class="ty">int</span> <span class="va">sobrantes</span> <span class="op">=</span> <span class="va">totalCaramelos</span> <span class="op">%</span> <span class="va">numEstudiantes</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Caramelos por estudiante: "</span> <span class="op">&lt;&lt;</span> <span class="va">porEstudiante</span> <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Caramelos sobrantes:      "</span> <span class="op">&lt;&lt;</span> <span class="va">sobrantes</span>     <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Total repartido:          "</span> <span class="op">&lt;&lt;</span> <span class="va">porEstudiante</span> <span class="op">*</span> <span class="va">numEstudiantes</span> <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line">    <span class="kw">return</span> <span class="nm">0</span><span class="pu">;</span></span>
+<span class="line"><span class="pu">}</span></span></pre>
+      </div>
+
+      <div class="terminal">
+        <div class="terminal-header">Lo que verías en la pantalla</div>
+        Caramelos por estudiante: 14<br>
+        Caramelos sobrantes:      2<br>
+        Total repartido:          98
+      </div>
+
+      <div class="callout danger">
+        <span class="callout-icon">🚨</span>
+        <div>
+          <strong>¡Nunca dividas entre cero!</strong><br>
+          Si intentas dividir cualquier número entre 0, el programa hará algo raro o se bloqueará. Siempre revisa que el número de abajo (el divisor) no sea cero antes de dividir.
+        </div>
+      </div>
+
+      <div class="callout warning">
+        <span class="callout-icon">⚠️</span>
+        <div>
+          <strong>El % solo funciona con números enteros (int)</strong><br>
+          No puedes escribir <code>3.5 % 2</code>. Si necesitas el resto con decimales, usa la función <code>fmod()</code> de la librería <code>&lt;cmath&gt;</code>.
+        </div>
+      </div>
+
+      <div class="nav-btns">
+        <button class="btn-nav" onclick="goTo(4)">← Anterior</button>
+        <button class="btn-nav next" onclick="goTo(6)">Siguiente Lección →</button>
+      </div>
+    </div>
+
+    <!-- ══ MÓDULO 7 ══ -->
+    <div class="module-panel" id="mod-6">
+      <div class="module-header">
+        <div class="module-icon" style="background:rgba(110,231,160,.1)">📈</div>
+        <div class="module-meta">
+          <div class="module-tag">LECCIÓN 07 · ATAJOS</div>
+          <div class="module-title">Acumulación, Conteo y Atajos</div>
+        </div>
+      </div>
+
+      <p class="prose">
+        Cuando programamos necesitamos mucho sumarle algo a una variable o contar cuántas veces pasa algo. C++ tiene unos atajos muy útiles para escribir menos y hacer lo mismo. ¡Son como emojis del código!
+      </p>
+
+      <div class="section-title">⚡ Los atajos de C++</div>
+
+      <table class="info-table">
+        <tr><th>Atajo</th><th>Es lo mismo que...</th><th>¿Qué hace?</th></tr>
+        <tr><td><span class="va">a</span> <span class="op">+=</span> <span class="nm">5</span></td><td><span class="va">a</span> <span class="op">=</span> <span class="va">a</span> <span class="op">+</span> <span class="nm">5</span></td><td>Suma 5 a a</td></tr>
+        <tr><td><span class="va">a</span> <span class="op">-=</span> <span class="nm">3</span></td><td><span class="va">a</span> <span class="op">=</span> <span class="va">a</span> <span class="op">-</span> <span class="nm">3</span></td><td>Resta 3 a a</td></tr>
+        <tr><td><span class="va">a</span> <span class="op">*=</span> <span class="nm">2</span></td><td><span class="va">a</span> <span class="op">=</span> <span class="va">a</span> <span class="op">*</span> <span class="nm">2</span></td><td>Multiplica a por 2</td></tr>
+        <tr><td><span class="va">a</span> <span class="op">/=</span> <span class="nm">4</span></td><td><span class="va">a</span> <span class="op">=</span> <span class="va">a</span> <span class="op">/</span> <span class="nm">4</span></td><td>Divide a entre 4</td></tr>
+        <tr><td><span class="va">a</span><span class="op">++</span></td><td><span class="va">a</span> <span class="op">=</span> <span class="va">a</span> <span class="op">+</span> <span class="nm">1</span></td><td>Incremento (suma 1)</td></tr>
+        <tr><td><span class="va">a</span><span class="op">--</span></td><td><span class="va">a</span> <span class="op">=</span> <span class="va">a</span> <span class="op">-</span> <span class="nm">1</span></td><td>Decremento (resta 1)</td></tr>
+      </table>
+
+      <div class="section-title">🏪 Ejemplo: Caja registradora sencilla</div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+          <div class="code-filename">tienda.cpp</div>
+          <div class="code-lang">C++</div>
+        </div>
+        <pre><span class="line"><span class="pp">#include</span> <span class="st">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">using namespace</span> <span class="fn">std</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line"><span class="ty">int</span> <span class="fn">main</span><span class="pu">() {</span></span>
+<span class="line">    <span class="ty">double</span> <span class="va">total</span>       <span class="op">=</span> <span class="nm">0.0</span><span class="pu">;</span>  <span class="cm">// acumulador: va sumando todo</span></span>
+<span class="line">    <span class="ty">int</span>    <span class="va">numArticulos</span> <span class="op">=</span> <span class="nm">0</span><span class="pu">;</span>    <span class="cm">// contador: cuántos artículos</span></span>
+<span class="line"></span>
+<span class="line">    <span class="cm">// Escaneamos los productos con los atajos</span></span>
+<span class="line">    <span class="va">total</span> <span class="op">+=</span> <span class="nm">25.50</span><span class="pu">;</span>  <span class="va">numArticulos</span><span class="op">++</span><span class="pu">;</span>  <span class="cm">// Pan</span></span>
+<span class="line">    <span class="va">total</span> <span class="op">+=</span> <span class="nm">12.00</span><span class="pu">;</span>  <span class="va">numArticulos</span><span class="op">++</span><span class="pu">;</span>  <span class="cm">// Leche</span></span>
+<span class="line">    <span class="va">total</span> <span class="op">+=</span>  <span class="nm">8.75</span><span class="pu">;</span>  <span class="va">numArticulos</span><span class="op">++</span><span class="pu">;</span>  <span class="cm">// Huevos</span></span>
+<span class="line">    <span class="va">total</span> <span class="op">+=</span> <span class="nm">45.00</span><span class="pu">;</span>  <span class="va">numArticulos</span><span class="op">++</span><span class="pu">;</span>  <span class="cm">// Aceite</span></span>
+<span class="line">    <span class="va">total</span> <span class="op">+=</span>  <span class="nm">3.50</span><span class="pu">;</span>  <span class="va">numArticulos</span><span class="op">++</span><span class="pu">;</span>  <span class="cm">// Caramelos</span></span>
+<span class="line"></span>
+<span class="line">    <span class="cm">// Si compraste más de 4 artículos, tienes 10% de descuento</span></span>
+<span class="line">    <span class="ty">double</span> <span class="va">descuento</span> <span class="op">=</span> <span class="nm">0.0</span><span class="pu">;</span></span>
+<span class="line">    <span class="kw">if</span> <span class="pu">(</span><span class="va">numArticulos</span> <span class="op">&gt;</span> <span class="nm">4</span><span class="pu">) {</span></span>
+<span class="line">        <span class="va">descuento</span> <span class="op">=</span> <span class="va">total</span> <span class="op">*</span> <span class="nm">0.10</span><span class="pu">;</span></span>
+<span class="line">        <span class="va">total</span> <span class="op">-=</span> <span class="va">descuento</span><span class="pu">;</span>  <span class="cm">// ¡atajo de resta!</span></span>
+<span class="line">    <span class="pu">}</span></span>
+<span class="line"></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Artículos comprados: "</span> <span class="op">&lt;&lt;</span> <span class="va">numArticulos</span> <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Descuento: Bs. "</span>      <span class="op">&lt;&lt;</span> <span class="va">descuento</span>    <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Total a pagar: Bs. "</span>  <span class="op">&lt;&lt;</span> <span class="va">total</span>        <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line">    <span class="kw">return</span> <span class="nm">0</span><span class="pu">;</span></span>
+<span class="line"><span class="pu">}</span></span></pre>
+      </div>
+
+      <div class="terminal">
+        <div class="terminal-header">Lo que verías en la pantalla</div>
+        Artículos comprados: 5<br>
+        Descuento: Bs. 9.475<br>
+        Total a pagar: Bs. 85.275
+      </div>
+
+      <div class="callout magic">
+        <span class="callout-icon">🧠</span>
+        <div>
+          <strong>Piensa como programador:</strong><br>
+          El patrón <code>total += nuevo</code> junto con <code>contador++</code> es la base de casi todos los reportes de ventas, estadísticas y notas de los estudiantes. ¡Con dos variables ya tienes lo esencial de Excel!
+        </div>
+      </div>
+
+      <div class="callout warning">
+        <span class="callout-icon">⚠️</span>
+        <div>
+          <strong>¿++a o a++? ¡Son diferentes!</strong><br>
+          <code>++a</code> primero suma 1 y luego usa el valor. <code>a++</code> primero usa el valor y luego suma 1. En una línea sola no importa, pero en expresiones más largas pueden dar resultados distintos.
+        </div>
+      </div>
+
+      <div class="nav-btns">
+        <button class="btn-nav" onclick="goTo(5)">← Anterior</button>
+        <button class="btn-nav next" onclick="goTo(7)">Siguiente Lección →</button>
+      </div>
+    </div>
+
+    <!-- ══ MÓDULO 8 ══ -->
+    <div class="module-panel" id="mod-7">
+      <div class="module-header">
+        <div class="module-icon" style="background:rgba(229,62,62,.1)">🔄</div>
+        <div class="module-meta">
+          <div class="module-tag">LECCIÓN 08 · CONVERSIÓN</div>
+          <div class="module-title">Cambiar el Tipo de una Variable</div>
+        </div>
+      </div>
+
+      <p class="prose">
+        A veces necesitas "transformar" una variable de un tipo a otro. Por ejemplo, tienes un número entero (<code>int</code>) y necesitas usarlo como decimal (<code>double</code>). Eso se llama <strong>casting</strong>, que es como cambiar la etiqueta de la cajita.
+      </p>
+
+      <div class="section-title">🗳️ Ejemplo: Calcular el porcentaje de votos</div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+          <div class="code-filename">votos.cpp</div>
+          <div class="code-lang">C++</div>
+        </div>
+        <pre><span class="line"><span class="pp">#include</span> <span class="st">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">using namespace</span> <span class="fn">std</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line"><span class="ty">int</span> <span class="fn">main</span><span class="pu">() {</span></span>
+<span class="line">    <span class="ty">int</span> <span class="va">votos</span>        <span class="op">=</span> <span class="nm">73</span><span class="pu">;</span>   <span class="cm">// 73 estudiantes votaron SÍ</span></span>
+<span class="line">    <span class="ty">int</span> <span class="va">totalVotantes</span> <span class="op">=</span> <span class="nm">100</span><span class="pu">;</span>  <span class="cm">// había 100 en total</span></span>
+<span class="line"></span>
+<span class="line">    <span class="cm">// SIN casting: división entera → resultado incorrecto</span></span>
+<span class="line">    <span class="ty">int</span> <span class="va">porcentajeMal</span> <span class="op">=</span> <span class="va">votos</span> <span class="op">/</span> <span class="va">totalVotantes</span> <span class="op">*</span> <span class="nm">100</span><span class="pu">;</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Sin casting (MALO): "</span> <span class="op">&lt;&lt;</span> <span class="va">porcentajeMal</span> <span class="op">&lt;&lt;</span> <span class="st">"%"</span> <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line">    <span class="cm">// CON casting: forzamos que la división sea decimal → resultado correcto</span></span>
+<span class="line">    <span class="ty">double</span> <span class="va">porcentajeBien</span> <span class="op">=</span> <span class="pu">(</span><span class="ty">double</span><span class="pu">)</span><span class="va">votos</span> <span class="op">/</span> <span class="va">totalVotantes</span> <span class="op">*</span> <span class="nm">100</span><span class="pu">;</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Con casting (BIEN): "</span> <span class="op">&lt;&lt;</span> <span class="va">porcentajeBien</span> <span class="op">&lt;&lt;</span> <span class="st">"%"</span> <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line">    <span class="cm">// Forma moderna en C++ (igual de correcto)</span></span>
+<span class="line">    <span class="ty">double</span> <span class="va">porcentajeModerno</span> <span class="op">=</span> <span class="fn">static_cast</span><span class="op">&lt;</span><span class="ty">double</span><span class="op">&gt;</span><span class="pu">(</span><span class="va">votos</span><span class="pu">)</span> <span class="op">/</span> <span class="va">totalVotantes</span> <span class="op">*</span> <span class="nm">100</span><span class="pu">;</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Forma moderna:      "</span> <span class="op">&lt;&lt;</span> <span class="va">porcentajeModerno</span> <span class="op">&lt;&lt;</span> <span class="st">"%"</span> <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line">    <span class="kw">return</span> <span class="nm">0</span><span class="pu">;</span></span>
+<span class="line"><span class="pu">}</span></span></pre>
+      </div>
+
+      <div class="terminal">
+        <div class="terminal-header">Lo que verías en la pantalla</div>
+        Sin casting (MALO): 0%<br>
+        Con casting (BIEN): 73%<br>
+        Forma moderna:      73%
+      </div>
+
+      <div class="section-title">🌡️ Ejemplo: Conversor de temperatura</div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+          <div class="code-filename">temperatura.cpp</div>
+          <div class="code-lang">C++</div>
+        </div>
+        <pre><span class="line"><span class="pp">#include</span> <span class="st">&lt;iostream&gt;</span></span>
+<span class="line"><span class="kw">using namespace</span> <span class="fn">std</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line"><span class="ty">int</span> <span class="fn">main</span><span class="pu">() {</span></span>
+<span class="line">    <span class="ty">double</span> <span class="va">celsius</span> <span class="op">=</span> <span class="nm">37.5</span><span class="pu">;</span>  <span class="cm">// temperatura del cuerpo humano</span></span>
+<span class="line"></span>
+<span class="line">    <span class="cm">// Convertimos a Fahrenheit y Kelvin con fórmulas</span></span>
+<span class="line">    <span class="ty">double</span> <span class="va">fahrenheit</span> <span class="op">=</span> <span class="pu">(</span><span class="va">celsius</span> <span class="op">*</span> <span class="nm">9.0</span> <span class="op">/</span> <span class="nm">5.0</span><span class="pu">)</span> <span class="op">+</span> <span class="nm">32.0</span><span class="pu">;</span></span>
+<span class="line">    <span class="ty">double</span> <span class="va">kelvin</span>     <span class="op">=</span> <span class="va">celsius</span> <span class="op">+</span> <span class="nm">273.15</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line">    <span class="cm">// Casting a int: corta el decimal (no redondea)</span></span>
+<span class="line">    <span class="ty">int</span> <span class="va">celsiusEntero</span> <span class="op">=</span> <span class="pu">(</span><span class="ty">int</span><span class="pu">)</span><span class="va">celsius</span><span class="pu">;</span>  <span class="cm">// 37.5 → 37</span></span>
+<span class="line"></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"=== CONVERSOR DE TEMPERATURA ==="</span> <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="va">celsius</span> <span class="op">&lt;&lt;</span> <span class="st">" °C = "</span> <span class="op">&lt;&lt;</span> <span class="va">fahrenheit</span> <span class="op">&lt;&lt;</span> <span class="st">" °F"</span> <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="va">celsius</span> <span class="op">&lt;&lt;</span> <span class="st">" °C = "</span> <span class="op">&lt;&lt;</span> <span class="va">kelvin</span>     <span class="op">&lt;&lt;</span> <span class="st">" K"</span>  <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line">    <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Parte entera: "</span>  <span class="op">&lt;&lt;</span> <span class="va">celsiusEntero</span> <span class="op">&lt;&lt;</span> <span class="st">" °C"</span> <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="pu">;</span></span>
+<span class="line"></span>
+<span class="line">    <span class="kw">return</span> <span class="nm">0</span><span class="pu">;</span></span>
+<span class="line"><span class="pu">}</span></span></pre>
+      </div>
+
+      <div class="terminal">
+        <div class="terminal-header">Lo que verías en la pantalla</div>
+        === CONVERSOR DE TEMPERATURA ===<br>
+        37.5 °C = 99.5 °F<br>
+        37.5 °C = 310.65 K<br>
+        Parte entera: 37 °C
+      </div>
+
+      <div class="callout success">
+        <span class="callout-icon">🎓</span>
+        <div>
+          <strong>¡Lo lograste! Has terminado las 8 lecciones.</strong><br>
+          Ahora sabes crear variables, elegir el tipo correcto, hacer todas las operaciones matemáticas, usar atajos y convertir tipos. ¡Es hora del cuestionario final!
+        </div>
+      </div>
+
+      <div class="callout danger">
+        <span class="callout-icon">🚨</span>
+        <div>
+          <strong>¡El casting a int corta, no redondea!</strong><br>
+          <code>(int)3.99</code> da <strong>3</strong>, no 4. Simplemente borra los decimales. Para redondear correctamente, usa la función <code>round()</code> que viene en la librería <code>&lt;cmath&gt;</code>.
+        </div>
+      </div>
+
+      <div class="nav-btns">
+        <button class="btn-nav" onclick="goTo(6)">← Anterior</button>
+        <button class="btn-nav next" onclick="openModal()">Ir al Cuestionario ✦</button>
+      </div>
+    </div>
+
+    <!-- ══ PANEL DEL CUESTIONARIO ══ -->
+    <div id="quiz-panel">
+      <div class="quiz-header">
+        <h2>Cuestionario Final 📝</h2>
+        <p style="color:var(--text2);margin-top:.5rem;font-size:1rem">15 preguntas para demostrar lo que aprendiste</p>
+      </div>
+
+      <div class="quiz-progress">
+        <span id="quiz-counter">Pregunta 1 de 15</span>
+        <div class="quiz-dots" id="quiz-dots"></div>
+      </div>
+
+      <div id="questions-container"></div>
+
+      <div style="display:flex;gap:1rem;margin-top:1.5rem" id="quiz-nav-btns">
+        <button class="btn-nav next" id="quiz-next-btn"   onclick="nextQuestion()"  style="display:none">Siguiente →</button>
+        <button class="btn-nav next" id="quiz-finish-btn" onclick="finishQuiz()"    style="display:none">Ver mis Resultados 🏆</button>
+      </div>
+
+      <div id="quiz-results">
+        <div class="score-circle" id="score-circle">
+          <div class="score-inner">
+            <div class="score-num" id="score-num">0</div>
+            <div class="score-denom">/15</div>
+          </div>
+        </div>
+        <div class="score-msg" id="score-msg"></div>
+        <div class="score-sub" id="score-sub"></div>
+        <button class="btn-diploma" onclick="showDiploma()" style="margin-top:1.5rem">
+          🎓 Obtener mi Diploma PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- SECCIÓN DEL DIPLOMA -->
+    <div id="diploma-section">
+      <div class="diploma-cta">
+        <div class="diploma-icon">🏆</div>
+        <h3>¡Tu diploma está listo!</h3>
+        <p id="diploma-msg">Haz clic para descargar tu diploma oficial en PDF.</p>
+        <button class="btn-diploma" onclick="generateDiploma()">
+          📄 Descargar Diploma PDF
+        </button>
+      </div>
+    </div>
+
+  </main>
+</div>
+</div>
+
+<!-- ══════════ JAVASCRIPT ══════════ -->
+<script>
+// ─── Estado de la App ───
+let studentName = '';
+let currentModule = 0;
+let completedModules = new Set();
+let currentQuestion = 0;
+let score = 0;
+let answers = {};
+let finalScore = 0;
+
+// ─── Banco de Preguntas ───
+const questions = [
+  {
+    text: "¿Qué es una variable en C++?",
+    options: [
+      "Un valor que nunca puede cambiar en el programa",
+      "Una cajita en la memoria del computador donde guardamos un número",
+      "Una función matemática especial",
+      "Un tipo de loop o ciclo"
+    ],
+    correct: 1,
+    feedback: "¡Correcto! Una variable es como una cajita con nombre en la memoria RAM del computador. Podemos guardar números y cambiarlos cuando queramos."
+  },
+  {
+    text: "¿Cuál tipo de variable guarda números con decimales con mayor precisión?",
+    options: ["int", "float", "short", "double"],
+    correct: 3,
+    feedback: "¡Muy bien! double guarda hasta ~15 decimales de precisión. float solo guarda ~7, así que double es mejor para precios y cálculos importantes."
+  },
+  {
+    text: "¿Qué resultado imprime este código?",
+    code: "int a = 7 / 2;\ncout << a;",
+    options: ["3.5", "3", "4", "Error del compilador"],
+    correct: 1,
+    feedback: "¡Correcto! Cuando divides dos int en C++, el resultado también es int y se cortan los decimales. 7/2 = 3 (el .5 desaparece)."
+  },
+  {
+    text: "¿Para qué sirve el operador % (módulo)?",
+    options: [
+      "Para calcular el porcentaje de un número",
+      "Para multiplicar dos números",
+      "Para obtener el resto de una división",
+      "Para redondear al número más cercano"
+    ],
+    correct: 2,
+    feedback: "¡Excelente! El operador % nos dice cuánto sobra al dividir. Por ejemplo: 10 % 3 = 1 porque 10 ÷ 3 = 3 con resto 1."
+  },
+  {
+    text: "¿Cuál es la diferencia entre 'a++' y '++a'?",
+    options: [
+      "Son exactamente lo mismo, no hay diferencia",
+      "a++ suma primero y luego usa el valor; ++a al revés",
+      "++a suma 1 antes de usar el valor; a++ suma 1 después",
+      "a++ resta 1; ++a suma 1"
+    ],
+    correct: 2,
+    feedback: "¡Bien! ++a (pre-incremento) primero suma 1 y luego usa el valor. a++ (post-incremento) primero usa el valor y luego suma 1."
+  },
+  {
+    text: "¿Qué valor tendrá 'resultado' al final?",
+    code: "int resultado = 0;\nresultado += 10;\nresultado *= 2;\nresultado -= 5;",
+    options: ["10", "15", "20", "25"],
+    correct: 1,
+    feedback: "¡Correcto! Paso a paso: 0+10=10, 10*2=20, 20-5=15. El resultado final es 15."
+  },
+  {
+    text: "¿Cuál es la forma CORRECTA de calcular el porcentaje con decimales?",
+    code: "int aprobados = 30;\nint total = 40;",
+    options: [
+      "double pct = aprobados / total * 100;",
+      "double pct = (double)aprobados / total * 100;",
+      "int pct = aprobados / total * 100;",
+      "float pct = aprobados + total / 100;"
+    ],
+    correct: 1,
+    feedback: "¡Bien! Sin el (double), la división entre dos int daría 0. Al poner (double) forzamos la división decimal y obtenemos 75.0."
+  },
+  {
+    text: "¿Qué pasa si guardas el número 3,000,000,000 en una variable int?",
+    options: [
+      "Se guarda correctamente sin problemas",
+      "El compilador da un error automático",
+      "El número 'desborda' y el resultado será incorrecto",
+      "El número se redondea al máximo permitido"
+    ],
+    correct: 2,
+    feedback: "¡Correcto! Un int solo puede guardar hasta ~2,147 millones. Si superas ese límite, el número 'desborda' y puedes obtener un número negativo o extraño."
+  },
+  {
+    text: "¿Cuál es el resultado de: 15 % 4?",
+    options: ["3", "3.75", "4", "1"],
+    correct: 0,
+    feedback: "¡Bien calculado! 15 ÷ 4 = 3 con resto 3. Por lo tanto 15 % 4 = 3."
+  },
+  {
+    text: "¿Qué hace 'static_cast<double>(x)' en C++?",
+    options: [
+      "Redondea x al número entero más cercano",
+      "Convierte x al tipo double de forma segura y explícita",
+      "Crea una copia fija e inmutable de x",
+      "Declara que x es una constante"
+    ],
+    correct: 1,
+    feedback: "¡Correcto! static_cast<double>(x) es la forma moderna de convertir una variable al tipo double. Es más segura que el casting clásico (double)x."
+  },
+  {
+    text: "¿Cuál es la MEJOR forma de nombrar una variable?",
+    options: [
+      "Usar nombres cortos como x, y, z para ahorrar tiempo",
+      "Usar nombres descriptivos como 'precioProducto' o 'edadEstudiante'",
+      "Siempre escribir los nombres en MAYÚSCULAS",
+      "Usar números en el nombre como 'var1', 'var2'"
+    ],
+    correct: 1,
+    feedback: "¡Exacto! Los nombres descriptivos hacen que el código sea fácil de leer y entender. Un buen nombre explica para qué sirve la variable sin necesidad de comentarios."
+  },
+  {
+    text: "¿Qué resultado imprime este código?",
+    code: "int a = 5;\nint b = 3;\na = a + b;\nb = a - b;\na = a - b;\ncout << a << \" \" << b;",
+    options: ["5 3", "3 5", "8 5", "8 3"],
+    correct: 1,
+    feedback: "¡Correcto! Este es el truco del intercambio: a=5+3=8, b=8-3=5, a=8-5=3. Los valores se intercambiaron: a tiene lo de b y b tiene lo de a."
+  },
+  {
+    text: "¿Qué tipo de dato debes usar para guardar el precio de un producto?",
+    options: ["int", "short", "double", "long"],
+    correct: 2,
+    feedback: "¡Bien! Para precios con centavos necesitas decimales. double es la mejor opción porque tiene alta precisión (~15 decimales), perfecta para dinero."
+  },
+  {
+    text: "¿Cuántos bytes ocupa una variable de tipo 'double' en memoria?",
+    options: ["2 bytes", "4 bytes", "8 bytes", "16 bytes"],
+    correct: 2,
+    feedback: "¡Correcto! Un double ocupa 8 bytes (64 bits) en la memoria RAM. Por eso puede guardar números decimales con tanta precisión."
+  },
+  {
+    text: "¿Qué resultado da (int)3.99 en C++?",
+    options: ["4", "3", "3.99", "Un error en el programa"],
+    correct: 1,
+    feedback: "¡Bien! Cuando conviertes un decimal a int, C++ simplemente corta (trunca) los decimales. (int)3.99 = 3. Para redondear correctamente usa round()."
+  }
+];
+
+// ─── Funciones de Navegación ───
+function startCourse() {
+  const input = document.getElementById('student-name');
+  const name  = input.value.trim();
+  if (!name) {
+    input.style.borderColor = 'var(--red)';
+    input.placeholder = '¡Por favor escribe tu nombre!';
+    setTimeout(() => {
+      input.style.borderColor = '';
+      input.placeholder = 'Ej: Valentina Mamani';
+    }, 2200);
+    return;
+  }
+  studentName = name;
+  document.getElementById('nav-name').textContent = name;
+  document.getElementById('welcome').classList.remove('active');
+  document.getElementById('welcome').style.display = 'none';
+  document.getElementById('navbar').style.display   = 'flex';
+  document.getElementById('main-content').classList.add('active');
+  updateProgress();
+}
+
+function goTo(idx) {
+  if (currentModule >= 0 && currentModule < 8) {
+    completedModules.add(currentModule);
+    const sb = document.getElementById('sb-' + currentModule);
+    if (sb && currentModule !== idx) {
+      sb.classList.remove('active');
+      sb.classList.add('completed');
+    }
+  }
+  document.getElementById('quiz-panel').classList.remove('active');
+  document.getElementById('quiz-panel').style.display = 'none';
+  document.getElementById('diploma-section').style.display = 'none';
+
+  document.querySelectorAll('.module-panel').forEach(p => p.classList.remove('active'));
+  currentModule = idx;
+  const panel = document.getElementById('mod-' + idx);
+  if (panel) panel.classList.add('active');
+
+  document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+  const newSb = document.getElementById('sb-' + idx);
+  if (newSb) { newSb.classList.add('active'); newSb.classList.remove('completed'); }
+
+  updateProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function startQuiz() {
+  document.querySelectorAll('.module-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('sb-quiz').classList.add('active');
+
+  const qPanel = document.getElementById('quiz-panel');
+  qPanel.style.display = 'block';
+  qPanel.classList.add('active');
+  document.getElementById('diploma-section').style.display = 'none';
+  document.getElementById('quiz-results').style.display    = 'none';
+  document.getElementById('questions-container').style.display = 'block';
+  document.getElementById('quiz-nav-btns').style.display = 'flex';
+  document.getElementById('quiz-counter').style.display  = 'block';
+  document.getElementById('quiz-dots').style.display     = 'flex';
+
+  currentQuestion = 0; score = 0; answers = {};
+  renderQuestion();
+  renderDots();
+  updateProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateProgress() {
+  const total = 9;
+  const pct   = Math.round((completedModules.size / total) * 100);
+  document.getElementById('global-progress').style.width = pct + '%';
+}
+
+// ─── Lógica del Cuestionario ───
+function renderDots() {
+  const container = document.getElementById('quiz-dots');
+  container.innerHTML = '';
+  questions.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'quiz-dot'
+      + (i === currentQuestion ? ' current'  : '')
+      + (answers[i] !== undefined ? ' answered' : '');
+    container.appendChild(d);
+  });
+}
+
+function renderQuestion() {
+  const q   = questions[currentQuestion];
+  const ctn = document.getElementById('questions-container');
+  document.getElementById('quiz-counter').textContent = `Pregunta ${currentQuestion + 1} de ${questions.length}`;
+
+  const letters  = ['A', 'B', 'C', 'D'];
+  const codeHtml = q.code
+    ? `<div class="question-code">${escapeHtml(q.code).replace(/\n/g, '<br>')}</div>`
+    : '';
+
+  const optsHtml = q.options.map((opt, i) => `
+    <div class="option" id="opt-${i}" onclick="selectAnswer(${i})">
+      <div class="option-letter">${letters[i]}</div>
+      ${opt}
+    </div>
+  `).join('');
+
+  ctn.innerHTML = `
+    <div class="question-card" id="question-card">
+      <div class="question-num">PREGUNTA ${currentQuestion + 1}</div>
+      <div class="question-text">${q.text}</div>
+      ${codeHtml}
+      <div class="options">${optsHtml}</div>
+      <div class="feedback-text" id="feedback"></div>
+    </div>
+  `;
+
+  document.getElementById('quiz-next-btn').style.display   = 'none';
+  document.getElementById('quiz-finish-btn').style.display = 'none';
+
+  if (answers[currentQuestion] !== undefined) {
+    showFeedback(answers[currentQuestion], q.correct, q.feedback);
+    showNavButtons();
+  }
+}
+
+function escapeHtml(text) {
+  return text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function selectAnswer(idx) {
+  if (answers[currentQuestion] !== undefined) return;
+  const q = questions[currentQuestion];
+  answers[currentQuestion] = idx;
+  if (idx === q.correct) score++;
+  showFeedback(idx, q.correct, q.feedback);
+  renderDots();
+  showNavButtons();
+}
+
+function showFeedback(selected, correct, feedbackText) {
+  document.querySelectorAll('.option').forEach((opt, i) => {
+    opt.classList.add('disabled');
+    if (i === correct)                         opt.classList.add('show-correct');
+    if (i === selected && selected !== correct) opt.classList.add('selected-wrong');
+    if (i === selected && selected === correct) opt.classList.add('selected-correct');
+  });
+  const fb        = document.getElementById('feedback');
+  const isCorrect = selected === correct;
+  fb.className    = 'feedback-text ' + (isCorrect ? 'correct' : 'wrong');
+  fb.textContent  = (isCorrect ? '✓ ' : '✗ ') + feedbackText;
+  const card      = document.getElementById('question-card');
+  if (card) card.classList.add(isCorrect ? 'correct' : 'wrong');
+}
+
+function showNavButtons() {
+  const isLast = currentQuestion === questions.length - 1;
+  document.getElementById('quiz-next-btn').style.display   = isLast ? 'none' : 'flex';
+  document.getElementById('quiz-finish-btn').style.display = isLast ? 'flex' : 'none';
+}
+
+function nextQuestion() {
+  if (currentQuestion < questions.length - 1) {
+    currentQuestion++;
+    renderQuestion();
+    renderDots();
+    window.scrollTo({ top: document.getElementById('quiz-panel').offsetTop - 70, behavior: 'smooth' });
+  }
+}
+
+function finishQuiz() {
+  finalScore = score;
+  const pct  = Math.round((score / questions.length) * 100);
+
+  document.getElementById('questions-container').style.display = 'none';
+  document.getElementById('quiz-nav-btns').style.display       = 'none';
+  document.getElementById('quiz-counter').style.display        = 'none';
+  document.getElementById('quiz-dots').style.display           = 'none';
+
+  const results = document.getElementById('quiz-results');
+  results.style.display = 'block';
+
+  document.getElementById('score-num').textContent = score;
+  document.getElementById('score-circle').style.setProperty('--pct', pct + '%');
+
+  let msg = '', sub = '';
+  if (pct >= 90) { msg = '¡Extraordinario! 🌟';  sub = '¡Eres un crack de las variables! Todos tus compañeros querrán que les expliques.'; }
+  else if (pct >= 70) { msg = '¡Muy bien! 🎉';   sub = 'Aprendiste los conceptos más importantes. Sigue practicando y serás experto.'; }
+  else if (pct >= 50) { msg = '¡Buen intento! 💪'; sub = 'Vas por buen camino. Repasa las lecciones y vuelve a intentarlo.'; }
+  else { msg = '¡Sigue adelante! 📚'; sub = 'Vuelve a leer las lecciones con calma. ¡Cada error te enseña algo nuevo!'; }
+
+  document.getElementById('score-msg').textContent = msg;
+  document.getElementById('score-sub').textContent = sub;
+  completedModules.add(8);
+  updateProgress();
+}
+
+// ─── Password Modal ───
+function openModal() {
+  document.getElementById('pwd-modal').classList.add('open');
+  document.getElementById('pwd-input').value = '';
+  document.getElementById('pwd-error').textContent = '';
+  setTimeout(() => document.getElementById('pwd-input').focus(), 100);
+}
+function closeModal() {
+  document.getElementById('pwd-modal').classList.remove('open');
+}
+function checkPassword() {
+  const val = document.getElementById('pwd-input').value;
+  if (val === '01234') {
+    closeModal();
+    startQuiz();
+  } else {
+    const inp = document.getElementById('pwd-input');
+    const err = document.getElementById('pwd-error');
+    inp.classList.remove('shake');
+    void inp.offsetWidth; // reflow to restart animation
+    inp.classList.add('shake');
+    err.textContent = '❌ Contraseña incorrecta. Pídela a tu profesor.';
+    inp.value = '';
+    setTimeout(() => inp.classList.remove('shake'), 450);
+  }
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+
+// ─── ASCII Table Builder ───
+const asciiSymbols = [
+  {c:'★',n:9733},{c:'☆',n:9734},{c:'♥',n:9829},{c:'♦',n:9830},
+  {c:'♣',n:9827},{c:'♠',n:9824},{c:'●',n:9679},{c:'○',n:9675},
+  {c:'►',n:9658},{c:'◄',n:9668},{c:'▲',n:9650},{c:'▼',n:9660},
+  {c:'═',n:205},{c:'║',n:186},{c:'╔',n:201},{c:'╗',n:187},
+  {c:'╚',n:200},{c:'╝',n:188},{c:'╠',n:204},{c:'╣',n:185},
+  {c:'╦',n:203},{c:'╩',n:202},{c:'╬',n:206},{c:'─',n:196},
+  {c:'│',n:179},{c:'┌',n:218},{c:'┐',n:191},{c:'└',n:192},
+  {c:'┘',n:217},{c:'┼',n:197},{c:'±',n:177},{c:'÷',n:247},
+  {c:'×',n:215},{c:'≤',n:8804},{c:'≥',n:8805},{c:'≠',n:8800},
+  {c:'∞',n:8734},{c:'√',n:8730},{c:'°',n:176},{c:'©',n:169},
+  {c:'®',n:174},{c:'™',n:8482},{c:'€',n:8364},{c:'¿',n:191},
+  {c:'¡',n:161},{c:'ñ',n:241},{c:'Ñ',n:209},{c:'á',n:225},
+  {c:'é',n:233},{c:'í',n:237},{c:'ó',n:243},{c:'ú',n:250}
+];
+
+function buildAsciiGrid() {
+  const grid = document.getElementById('ascii-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  asciiSymbols.forEach(({c, n}) => {
+    const cell = document.createElement('div');
+    cell.className = 'ascii-cell';
+    cell.title = `Copiar "${c}" (código ${n})`;
+    cell.innerHTML = `<div class="ascii-char">${c}</div><div class="ascii-code">código ${n}</div>`;
+    cell.addEventListener('click', () => {
+      navigator.clipboard.writeText(c).then(() => {
+        cell.style.background = 'rgba(110,231,160,.25)';
+        cell.style.borderColor = 'var(--green)';
+        setTimeout(() => {
+          cell.style.background = '';
+          cell.style.borderColor = '';
+        }, 800);
+      });
+    });
+    grid.appendChild(cell);
+  });
+}
+window.addEventListener('load', () => {
+  document.getElementById('quiz-panel').style.display = 'none';
+  buildAsciiGrid();
+});
+
+// ─── Diploma PDF — Fondo blanco, rojo y azul ───
+function generateDiploma() {
+  const aprobado = finalScore > 12;          // > 12/15 → aprobación
+  const pct      = Math.round((finalScore / questions.length) * 100);
+
+  // Colores base
+  const ROJO   = [200, 30,  30 ];   // rojo institucional
+  const ROJO2  = [230, 60,  60 ];   // rojo claro
+  const AZUL   = [ 25, 80, 175 ];   // azul oscuro
+  const AZUL2  = [ 70,130, 220 ];   // azul medio
+  const AZUL3  = [168,200, 248 ];   // azul pastel
+  const BLANCO = [255,255, 255 ];
+  const NEGRO  = [ 20, 20,  20 ];
+  const GRIS   = [110,110, 110 ];
+  const GRISC  = [180,180, 180 ];   // gris claro para líneas
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation:'landscape', unit:'mm', format:'a4' });
+  const W = 297, H = 210;
+
+  // ══════════════════════════════════════════
+  //  FONDO BLANCO
+  // ══════════════════════════════════════════
+  doc.setFillColor(...BLANCO);
+  doc.rect(0, 0, W, H, 'F');
+
+  // ══════════════════════════════════════════
+  //  BANDA LATERAL IZQUIERDA (roja, ancha)
+  // ══════════════════════════════════════════
+  doc.setFillColor(...ROJO);
+  doc.rect(0, 0, 28, H, 'F');
+  // franja fina azul dentro de la banda roja
+  doc.setFillColor(...AZUL);
+  doc.rect(24, 0, 4, H, 'F');
+
+  // ══════════════════════════════════════════
+  //  BANDA LATERAL DERECHA (azul, ancha)
+  // ══════════════════════════════════════════
+  doc.setFillColor(...AZUL);
+  doc.rect(W - 28, 0, 28, H, 'F');
+  // franja fina roja dentro de la banda azul
+  doc.setFillColor(...ROJO);
+  doc.rect(W - 28, 0, 4, H, 'F');
+
+  // ══════════════════════════════════════════
+  //  BANDA SUPERIOR DELGADA (azul)
+  // ══════════════════════════════════════════
+  doc.setFillColor(...AZUL);
+  doc.rect(28, 0, W - 56, 7, 'F');
+
+  // ══════════════════════════════════════════
+  //  BANDA INFERIOR DELGADA (roja)
+  // ══════════════════════════════════════════
+  doc.setFillColor(...ROJO);
+  doc.rect(28, H - 7, W - 56, 7, 'F');
+
+  // ══════════════════════════════════════════
+  //  TEXTOS VERTICALES EN BANDAS LATERALES
+  // ══════════════════════════════════════════
+  doc.setTextColor(...BLANCO);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(6.5);
+  // Banda izquierda — texto vertical (rotado 90°)
+  doc.text('U.E.P. SANTA BARBARA  ·  SUPERACION Y ESTUDIO', 14, H - 18, { angle: 90 });
+  // Banda derecha
+  doc.text('INFORMATICA  ·  VARIABLES EN C++  ·  2025', W - 14, 18, { angle: 270 });
+
+  // ══════════════════════════════════════════
+  //  MARCO INTERIOR (zona blanca)
+  // ══════════════════════════════════════════
+  // Línea doble: azul exterior, rojo interior
+  doc.setDrawColor(...AZUL2);
+  doc.setLineWidth(1.2);
+  doc.rect(32, 10, W - 64, H - 20);
+  doc.setDrawColor(...ROJO2);
+  doc.setLineWidth(0.4);
+  doc.rect(34, 12, W - 68, H - 24);
+
+  // ── ORNAMENTOS EN LAS CUATRO ESQUINAS (interior) ──
+  const cpos = [[33,11],[W-33,11],[33,H-11],[W-33,H-11]];
+  cpos.forEach(([cx,cy]) => {
+    doc.setFillColor(...ROJO);
+    doc.circle(cx, cy, 2.8, 'F');
+    doc.setDrawColor(...AZUL);
+    doc.setLineWidth(0.5);
+    doc.circle(cx, cy, 4.5, 'S');
+  });
+
+  // ══════════════════════════════════════════
+  //  CABECERA — NOMBRE INSTITUCIÓN
+  // ══════════════════════════════════════════
+  doc.setTextColor(...AZUL);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11.5);
+  doc.text('UNIDAD EDUCATIVA PRIVADA SANTA BARBARA', W/2, 22, { align:'center' });
+
+  // línea separadora triple (rojo · azul · rojo)
+  doc.setDrawColor(...GRIS);
+  doc.setLineWidth(0.25);
+  doc.line(38, 25.5, W - 38, 25.5);
+  doc.setDrawColor(...AZUL2);
+  doc.setLineWidth(0.7);
+  doc.line(38, 27, W - 38, 27);
+  doc.setDrawColor(...GRIS);
+  doc.setLineWidth(0.25);
+  doc.line(38, 28.5, W - 38, 28.5);
+
+  doc.setTextColor(...ROJO);
+  doc.setFont('helvetica', 'bolditalic');
+  doc.setFontSize(8.5);
+  doc.text('"Superacion y Estudio"', W/2, 34, { align:'center' });
+
+  // ══════════════════════════════════════════
+  //  MEDALLÓN CENTRAL (según tipo de diploma)
+  // ══════════════════════════════════════════
+  const medalX = W/2, medalY = 58, medalR = 15;
+  // Círculo exterior rojo (aprobado) o azul (participación)
+  doc.setFillColor(...(aprobado ? ROJO : AZUL));
+  doc.circle(medalX, medalY, medalR, 'F');
+  // Aro blanco
+  doc.setFillColor(...BLANCO);
+  doc.circle(medalX, medalY, medalR - 2.5, 'F');
+  // Círculo interior del color opuesto
+  doc.setFillColor(...(aprobado ? AZUL : ROJO));
+  doc.circle(medalX, medalY, medalR - 5, 'F');
+  // Símbolo central
+  doc.setTextColor(...BLANCO);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(aprobado ? 13 : 11);
+  doc.text(aprobado ? 'A' : 'P', medalX, medalY + 4, { align:'center' });
+  // Aro externo punteado decorativo
+  doc.setDrawColor(...(aprobado ? AZUL : ROJO));
+  doc.setLineWidth(0.3);
+  doc.circle(medalX, medalY, medalR + 2.5, 'S');
+  doc.setDrawColor(...GRISC);
+  doc.setLineWidth(0.2);
+  doc.circle(medalX, medalY, medalR + 4.5, 'S');
+
+  // ══════════════════════════════════════════
+  //  TÍTULO PRINCIPAL DEL DIPLOMA
+  // ══════════════════════════════════════════
+  const diplTipo = aprobado ? 'DIPLOMA DE APROBACION' : 'DIPLOMA DE PARTICIPACION';
+  doc.setTextColor(...(aprobado ? ROJO : AZUL));
+  doc.setFont('times', 'bold');
+  doc.setFontSize(28);
+  doc.text(diplTipo, W/2, 83, { align:'center' });
+
+  // línea ornamental bajo el título
+  const lineHalf = 60;
+  doc.setDrawColor(...GRISC);
+  doc.setLineWidth(0.3);
+  doc.line(W/2 - lineHalf, 86, W/2 - 8, 86);
+  doc.line(W/2 + 8,        86, W/2 + lineHalf, 86);
+  doc.setFillColor(...(aprobado ? ROJO : AZUL));
+  doc.circle(W/2, 86, 1.8, 'F');
+
+  // subtítulo del área
+  doc.setTextColor(...AZUL);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  doc.text('Area: Informatica  |  Nivel: Educacion Secundaria', W/2, 92, { align:'center' });
+
+  // ══════════════════════════════════════════
+  //  CUERPO DEL DIPLOMA
+  // ══════════════════════════════════════════
+  doc.setTextColor(...GRIS);
+  doc.setFont('helvetica', 'italic');
+  doc.setFontSize(9.5);
+  doc.text('Se otorga el presente diploma a:', W/2, 101, { align:'center' });
+
+  // ── NOMBRE DEL ESTUDIANTE ──
+  // Línea decorativa bajo el nombre: rojo izq + azul der
+  const nBoxW = 170, nBoxX = (W - nBoxW) / 2;
+  doc.setTextColor(...NEGRO);
+  doc.setFont('times', 'bolditalic');
+  doc.setFontSize(26);
+  doc.text(studentName, W/2, 115, { align:'center' });
+
+  // línea bajo el nombre — mitad roja, mitad azul
+  const lineY = 118, lineX1 = nBoxX, lineX2 = nBoxX + nBoxW;
+  doc.setDrawColor(...ROJO);
+  doc.setLineWidth(1.2);
+  doc.line(lineX1, lineY, W/2, lineY);
+  doc.setDrawColor(...AZUL);
+  doc.line(W/2, lineY, lineX2, lineY);
+  // punto de unión
+  doc.setFillColor(...NEGRO);
+  doc.circle(W/2, lineY, 1.2, 'F');
+
+  // ── DESCRIPCIÓN DEL CURSO ──
+  const verbo = aprobado
+    ? 'haber aprobado satisfactoriamente'
+    : 'haber participado en';
+  doc.setTextColor(...NEGRO);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  doc.text(`Por ${verbo} la capsula educativa:`, W/2, 126, { align:'center' });
+
+  doc.setTextColor(...AZUL);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9.5);
+  doc.text('"Aprendiendo a Utilizar las Variables en Ejercicios Matematicos con C++"', W/2, 133, { align:'center' });
+
+  // ── NOTA OBTENIDA ──
+  // Pastilla de nota
+  const pillW = 110, pillH = 10, pillX = (W - pillW) / 2, pillY = 137;
+  doc.setFillColor(...(aprobado ? ROJO : AZUL));
+  doc.roundedRect(pillX, pillY, pillW/2, pillH, 3, 3, 'F');
+  doc.setFillColor(...(aprobado ? AZUL : ROJO));
+  doc.roundedRect(pillX + pillW/2, pillY, pillW/2, pillH, 3, 3, 'F');
+  // Borde completo
+  doc.setDrawColor(...NEGRO);
+  doc.setLineWidth(0.2);
+  doc.roundedRect(pillX, pillY, pillW, pillH, 3, 3, 'S');
+
+  doc.setTextColor(...BLANCO);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8);
+  doc.text(`Nota: ${finalScore} / 15`, pillX + pillW/4, pillY + 6.5, { align:'center' });
+  doc.text(`${pct}%  ${aprobado ? 'APROBADO' : 'PARTICIPACION'}`, pillX + pillW * 3/4, pillY + 6.5, { align:'center' });
+
+  // ══════════════════════════════════════════
+  //  FECHA
+  // ══════════════════════════════════════════
+  const today = new Date();
+  const meses = ['enero','febrero','marzo','abril','mayo','junio','julio',
+                 'agosto','septiembre','octubre','noviembre','diciembre'];
+  const fecha = `La Paz, ${today.getDate()} de ${meses[today.getMonth()]} de ${today.getFullYear()}`;
+  doc.setTextColor(...GRIS);
+  doc.setFont('helvetica', 'italic');
+  doc.setFontSize(8);
+  doc.text(fecha, W/2, 154, { align:'center' });
+
+  // ══════════════════════════════════════════
+  //  LÍNEA DECORATIVA ANTES DE FIRMAS
+  // ══════════════════════════════════════════
+  doc.setDrawColor(...ROJO);
+  doc.setLineWidth(0.6);
+  doc.line(38, 158, W/2 - 5, 158);
+  doc.setDrawColor(...AZUL);
+  doc.line(W/2 + 5, 158, W - 38, 158);
+  doc.setFillColor(...NEGRO);
+  doc.circle(W/2, 158, 1.2, 'F');
+
+  // ══════════════════════════════════════════
+  //  BLOQUES DE FIRMA (3: profesor + institución + cod. verificación)
+  // ══════════════════════════════════════════
+  const firmY = 175;
+  // Bloque 1 — Profesor (izq)
+  doc.setDrawColor(...ROJO);
+  doc.setLineWidth(0.6);
+  doc.line(55, firmY, 120, firmY);
+  doc.setTextColor(...ROJO);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8.5);
+  doc.text('Prof. Almir Sosa', 87.5, firmY + 5, { align:'center' });
+  doc.setTextColor(...NEGRO);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7);
+  doc.text('Docente de Informatica', 87.5, firmY + 10, { align:'center' });
+
+  // Bloque 2 — Institución (der)
+  doc.setDrawColor(...AZUL);
+  doc.setLineWidth(0.6);
+  doc.line(177, firmY, 242, firmY);
+  doc.setTextColor(...AZUL);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8.5);
+  doc.text('U.E.P. Santa Barbara', 209.5, firmY + 5, { align:'center' });
+  doc.setTextColor(...NEGRO);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7);
+  doc.text('"Superacion y Estudio"', 209.5, firmY + 10, { align:'center' });
+
+  // ══════════════════════════════════════════
+  //  SELLO IZQUIERDO — C++ (sobre banda roja)
+  // ══════════════════════════════════════════
+  const s1x = 14, s1y = H/2;
+  doc.setFillColor(...BLANCO);
+  doc.circle(s1x, s1y, 10, 'F');
+  doc.setDrawColor(...BLANCO);
+  doc.setLineWidth(0.5);
+  doc.circle(s1x, s1y, 8, 'S');
+  doc.setTextColor(...ROJO);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8);
+  doc.text('C++', s1x, s1y + 1.5, { align:'center' });
+  doc.setFontSize(4);
+  doc.text('PROG', s1x, s1y + 6, { align:'center' });
+
+  // ══════════════════════════════════════════
+  //  SELLO DERECHO — U.E.P. (sobre banda azul)
+  // ══════════════════════════════════════════
+  const s2x = W - 14, s2y = H/2;
+  doc.setFillColor(...BLANCO);
+  doc.circle(s2x, s2y, 10, 'F');
+  doc.setDrawColor(...BLANCO);
+  doc.setLineWidth(0.5);
+  doc.circle(s2x, s2y, 8, 'S');
+  doc.setTextColor(...AZUL);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(5);
+  doc.text('U.E.P.', s2x, s2y - 2,   { align:'center' });
+  doc.text('SANTA',  s2x, s2y + 2,   { align:'center' });
+  doc.text('BARB.',  s2x, s2y + 6,   { align:'center' });
+
+  // ══════════════════════════════════════════
+  //  LEYENDA INFERIOR EN BANDAS
+  // ══════════════════════════════════════════
+  // banda superior azul
+  doc.setTextColor(...BLANCO);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(6);
+  doc.text('UNIDAD EDUCATIVA PRIVADA SANTA BARBARA', W/2, 5.5, { align:'center' });
+  // banda inferior roja
+  doc.text(`Capsula Educativa C++  |  Nota: ${finalScore}/15  |  ${aprobado ? 'APROBADO' : 'PARTICIPACION'}`, W/2, H - 2.5, { align:'center' });
+
+  // ── GUARDAR ──
+  const tipo = aprobado ? 'Aprobacion' : 'Participacion';
+  const safe = studentName.replace(/[^a-zA-Z0-9 ]/g, '').replace(/\s+/g, '_');
+  doc.save(`Diploma_${tipo}_${safe}.pdf`);
+}
+
+// ─── Show Diploma section ───
+function showDiploma() {
+  document.getElementById('quiz-results').style.display = 'none';
+  document.getElementById('diploma-section').style.display = 'block';
+  const aprobado = finalScore > 12;
+  const pct = Math.round((finalScore / questions.length) * 100);
+  const tipo = aprobado ? '🎓 DIPLOMA DE APROBACIÓN' : '📜 DIPLOMA DE PARTICIPACIÓN';
+  const msg  = aprobado
+    ? `¡Aprobaste con ${finalScore}/15 (${pct}%)! Obtuviste el Diploma de Aprobación de Curso.`
+    : `Obtuviste ${finalScore}/15 (${pct}%). Recibes el Diploma de Participación. ¡Sigue adelante!`;
+  document.getElementById('diploma-msg').textContent = msg;
+  // Actualizar el ícono según tipo
+  document.querySelector('.diploma-icon').textContent = aprobado ? '🏆' : '📜';
+  document.querySelector('.diploma-cta h3').textContent = tipo;
+}
+
+// ─── Enter en bienvenida ───
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('welcome').classList.contains('active')) {
+    startCourse();
+  }
+});
+</script>
+</body>
+</html>
